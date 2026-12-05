@@ -49,17 +49,29 @@
   }
   function width(host) { return Math.max(260, host.clientWidth || 420); }
 
+  // What actually caps the comfortable price. Only that constraint gets the gold Limit mark.
+  function comfyBind(d) {
+    var lb = d.c.limitedBy || '';
+    var kind = /cash/.test(lb) ? 'cash' : /lender/.test(lb) ? 'bank' : /minimum down/.test(lb) ? 'down' : 'budget';
+    var unused = Math.max(0, d.c.budget - d.c.costs.total);
+    return { kind: kind, unused: unused };
+  }
+  var BIND_TEXT = { cash: 'cash to close', bank: 'the lender limit', down: 'the 3% minimum down payment' };
+
   // ---------- Monthly cost: stacked bars, bank max vs comfortable, with each home's fixed limit ----------
   function costChart(host, d) {
     var b = d.b.costs, c = d.c.costs, bankMaint = d.b.price * d.i.maintRate / 12;
     var rows = [
       { label: 'Bank max', limit: b.total, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: s.key === 'maintenance' ? bankMaint : b[s.key] }; }) },
-      { label: 'Comfortable', limit: c.total, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: c[s.key] }; }) }
+      { label: 'Comfortable', limit: c.total, budget: d.c.budget, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: c[s.key] }; }) }
     ];
     rows.forEach(function (r) { r.total = r.parts.reduce(function (a, p) { return a + p.value; }, 0); });
     var used = SERIES.filter(function (s) { return rows.some(function (r) { return r.parts.some(function (p) { return p.label === s.label && p.value > 0; }); }); });
-    var W = width(host), labelW = 92, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10);
-    var max = Math.max(rows[0].total, rows[1].total, d.rent || 0) || 1;
+    var W = width(host), labelW = 92, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10) + (comfyBind(d).kind !== 'budget' ? 10 : 0);
+    var bind = comfyBind(d);
+    // Budget doesn't bind: no Limit tick on comfortable; a grey budget tick shows the unused room instead.
+    if (bind.kind !== 'budget') { rows[1].limit = bind.kind === 'bank' ? c.total - c.maintenance : null; rows[1].budgetTick = true; }
+    var max = Math.max(rows[0].total, rows[1].total, rows[1].budgetTick ? d.c.budget : 0, d.rent || 0) || 1;
     var scale = (W - labelW - 78) / max;
     legend(host, used);
     var s = svg(host, W, H, 'Monthly cost: bank max ' + usd(rows[0].total) + ', comfortable ' + usd(rows[1].total));
@@ -76,9 +88,16 @@
         x += p.value * scale;
       });
       text(s, x + 6, y + rowH / 2 + 4, usd(r.total) + '/mo', { fill: INK });
-      var lx = labelW + r.limit * scale - 1;
-      el('line', { x1: lx, x2: lx, y1: y - 5, y2: y + rowH + 5, stroke: LIMIT, 'stroke-width': 2 }, s);
-      text(s, lx, y - 8, 'limit ' + usd(r.limit), { 'text-anchor': 'middle', 'font-size': 10.5, fill: LIMIT, 'font-weight': 600 });
+      if (r.limit != null) {
+        var lx = labelW + r.limit * scale - 1;
+        el('line', { x1: lx, x2: lx, y1: y - 5, y2: y + rowH + 5, stroke: LIMIT, 'stroke-width': 2 }, s);
+        text(s, lx, y - 8, (r.budgetTick ? 'lender limit ' : 'limit ') + usd(r.limit), { 'text-anchor': 'middle', 'font-size': 10.5, fill: LIMIT, 'font-weight': 600 });
+      }
+      if (r.budgetTick) {
+        var bx = labelW + r.budget * scale - 1;
+        el('line', { x1: bx, x2: bx, y1: y - 5, y2: y + rowH + 5, stroke: '#9aa1ad', 'stroke-width': 2, 'stroke-dasharray': '3 2' }, s);
+        text(s, Math.min(bx, W - 70), y + rowH + 16, 'budget ' + usd(r.budget) + (bind.unused >= 1 ? ' · ' + usd(bind.unused) + ' unused' : ''), { 'text-anchor': 'middle', 'font-size': 10.5, fill: MUTED });
+      }
     });
     if (d.rent) {
       var rx = labelW + d.rent * scale;
@@ -103,7 +122,7 @@
         var level = st.total ? Math.max(st.from, st.to) : st.to;
         el('line', { x1: x + bw, x2: L + (k + 1) * (bw + gapX), y1: y(level), y2: y(level), stroke: '#9aa1ad', 'stroke-dasharray': '2 2' }, s);
       }
-      text(s, x + bw / 2, top - 5, (st.total ? '' : '−') + short(st.to - st.from), { 'text-anchor': 'middle', 'font-size': 11, fill: INK, 'font-weight': st.total ? 700 : 400 });
+      text(s, x + bw / 2, top - 5, (st.limit ? 'limit ' : '') + (st.total ? '' : '−') + short(st.to - st.from), { 'text-anchor': 'middle', 'font-size': 11, fill: st.limit ? LIMIT : INK, 'font-weight': st.total ? 700 : 400 });
       st.short.split(' ').forEach(function (w, wi) { text(s, x + bw / 2, H - B + 14 + wi * 12, w, { 'text-anchor': 'middle', 'font-size': 10.5 }); });
     });
   }
@@ -125,7 +144,7 @@
     [['Down payment', 'Down', down, '#257de0'], ['Closing costs', 'Closing', d.c.closingCosts, '#f47230'], ['Emergency reserve', 'Reserve', d.c.reserve, '#00b894']].forEach(function (x) {
       steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: x[3], unit: '' }); cur -= x[2];
     });
-    if (have != null) steps.push({ label: 'Left over', short: 'Left over', from: 0, to: Math.max(0, cur), color: '#9aa1ad', total: true, unit: '' });
+    if (have != null) steps.push({ label: 'Left over', short: 'Left over', from: 0, to: Math.max(0, cur), color: '#9aa1ad', total: true, unit: '', limit: comfyBind(d).kind === 'cash' });
     waterfall(host, steps, have != null ? 'Savings ' + usd(have) + ', left over ' + usd(cur) : 'Cash needed ' + usd(start));
   }
 
@@ -175,15 +194,22 @@
     var b = d.b.costs, c = d.c.costs, bm = d.b.price * d.i.maintRate / 12, bankReal = b.total + bm;
     var rows = [['Home price', usdK(d.b.price), usdK(d.c.price)], ['Loan', usd(b.loan), usd(c.loan)]].concat(
       SERIES.filter(function (s) { return s.key !== 'maintenance'; }).map(function (s) { return [s.label.replace('&', '&amp;'), usd(b[s.key]), usd(c[s.key])]; }));
-    rows.push(cls(['Lender payment', TAG_LIMIT + usd(b.total), usd(c.total - c.maintenance)], 'subtotal'));
+    var bind = comfyBind(d);
+    rows.push(cls(['Lender payment', TAG_LIMIT + usd(b.total), (bind.kind === 'bank' ? TAG_LIMIT : '') + usd(c.total - c.maintenance)], 'subtotal'));
     rows.push(['Maintenance', usd(bm) + tag('not counted', 'Lenders ignore maintenance. You still pay it.'), usd(c.maintenance)]);
-    rows.push(cls(['Real cost with maintenance', usd(bankReal), TAG_LIMIT + usd(c.total)], 'total'));
+    rows.push(cls(['Real cost with maintenance', usd(bankReal), (bind.kind === 'budget' ? TAG_LIMIT : '') + usd(c.total)], 'total'));
+    if (bind.kind !== 'budget') {
+      rows.push(['Your housing budget', '', usd(d.c.budget)]);
+      rows.push(['Unused budget', '', usd(bind.unused) + tag('?', 'Your price is capped by ' + BIND_TEXT[bind.kind] + ', not by your monthly budget.')]);
+    }
     if (d.rent) {
       var diff = function (x) { return (x >= d.rent ? '+' : '−') + usd(Math.abs(x - d.rent)); };
       rows.push(['vs your ' + usd(d.rent) + ' rent', diff(bankReal), diff(c.total)]);
     }
-    table(host, ['', 'Bank max', 'Comfortable'], rows,
-      'The bank only limits the loan payment. Your comfortable budget limits everything you spend on the house. Neither limit moves when you add costs like HOA, taxes or insurance; the price you can afford drops instead.');
+    table(host, ['', 'Bank max', 'Comfortable'], rows, bind.kind !== 'budget'
+      ? 'Your comfortable price is capped by ' + BIND_TEXT[bind.kind] + ', not by your monthly budget, so ' + usd(bind.unused) + ' a month of your housing budget goes unused.' +
+        (bind.kind === 'cash' ? ' See Cash to close; a smaller down payment can free up cash.' : '')
+      : 'The bank only limits the loan payment. Your comfortable budget limits everything you spend on the house. Neither limit moves when you add costs like HOA, taxes or insurance; the price you can afford drops instead.');
   }
   function takeHomeTable(host, d) {
     var i = d.i, du = i.defaultsUsed, def = function (f) { return f ? tag('default') : ''; };
@@ -203,8 +229,10 @@
     rows.push(['Down payment', m + usd(down)]);
     rows.push(['Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)', m + usd(d.c.closingCosts)]);
     rows.push(['Emergency reserve (' + d.i.reserveMonths + ' mo)' + tag('?', 'Months of essential spending: living expenses, debts and housing.'), m + usd(d.c.reserve)]);
-    rows.push(cls(have != null ? ['Left over', usd(have - d.c.cashNeeded)] : ['Cash needed', usd(d.c.cashNeeded)], 'total'));
-    table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.' : '');
+    var cashBinds = comfyBind(d).kind === 'cash';
+    rows.push(cls(have != null ? ['Left over', (cashBinds ? TAG_LIMIT : '') + usd(have - d.c.cashNeeded)] : ['Cash needed', usd(d.c.cashNeeded)], 'total'));
+    table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.'
+      : cashBinds ? 'Cash is what caps your comfortable price: every dollar of savings is used, so a pricier home would not leave enough for closing costs and the reserve.' : '');
   }
   function rateTable(host, d) {
     table(host, ['Rate', 'Comfortable', 'Bank max', 'Gap'], rateRows(d).map(function (rw) {
