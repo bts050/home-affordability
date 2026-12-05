@@ -36,6 +36,12 @@
         </label>
 
         <label class="field">
+          <span>Total savings you could use <span class="opt">optional</span></span>
+          <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
+          <small>Including the down payment. We check that closing costs and an emergency reserve still fit.</small>
+        </label>
+
+        <label class="field">
           <span>Monthly debt payments</span>
           <span class="money"><input id="debts" inputmode="decimal" placeholder="0"></span>
           <small>Car, student loans, minimum card payments, child support. Not rent.</small>
@@ -125,9 +131,6 @@
 
         <fieldset>
           <legend>Cash check</legend>
-          <label class="field"><span>Total savings you could use</span>
-            <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
-            <small>Including the down payment. We make sure closing costs and an emergency reserve still fit.</small></label>
           <div class="row">
             <label class="field"><span>Closing costs</span>
               <span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
