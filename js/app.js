@@ -132,22 +132,30 @@
     }
 
     var r = A.calculate(i), b = r.bankMax, sg = r.suggestion;
-    // With a suggestion, the comfortable column shows the suggested down payment's result.
-    var c = sg ? sg.result : r.comfortable;
+    // The page always shows the down payment the user entered; a suggestion is offered, not applied.
+    var c = r.comfortable;
 
     $('bankPrice').textContent = usdK(b.price);
     $('comfyPrice').textContent = usdK(c.price);
     $('bankSub').textContent = usd(b.costs.total) + '/mo. Limited by ' + b.limitedBy + '.';
-    $('comfySub').textContent = (sg ? 'With ' + usd(sg.down) + ' down (suggested). ' : '') +
+    $('comfySub').textContent = (applied ? 'With ' + usd(i.down) + ' down (suggested). ' : '') +
       usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
 
-    $('suggestNote').hidden = !sg;
+    var sc = sg && sg.result, note = '';
+    $('suggestNote').hidden = !sg && !applied;
     if (sg) {
-      $('suggestNote').innerHTML = '<strong>Suggested down payment: ' + usd(sg.down) + '</strong> (you entered ' + usd(sg.enteredDown) + '). ' +
+      pendingDown = sg.down;
+      note = '<strong>Suggested down payment: ' + usd(sg.down) + '</strong> (you entered ' + usd(sg.enteredDown) + '). ' +
         'Putting down ' + usd(sg.enteredDown - sg.down) + ' less keeps enough cash for closing costs and your ' + i.reserveMonths + '-month reserve, ' +
-        'and raises your comfortable price from ' + usdK(sg.enteredPrice) + ' to ' + usdK(c.price) + '.' +
-        (c.costs.pmiApplies ? ' That\'s ' + pct(sg.down / c.price * 100, 1) + ' down, so it includes PMI of about ' + usd(c.costs.pmi) + '/mo (' + pct(c.costs.pmiRate * 100) + ' a year).' : '');
+        'and raises your comfortable price from ' + usdK(sg.enteredPrice) + ' to ' + usdK(sc.price) + '.' +
+        (sc.costs.pmiApplies ? ' That\'s ' + pct(sg.down / sc.price * 100, 1) + ' down, so it includes PMI of about ' + usd(sc.costs.pmi) + '/mo (' + pct(sc.costs.pmiRate * 100) + ' a year).' : '') +
+        ' <button type="button" class="note-btn" data-act="apply">Use ' + usd(sg.down) + ' down</button>';
+    } else if (applied) {
+      note = '<strong>Using the suggested down payment of ' + usd(i.down) + '</strong> (you entered ' + usd(applied.down) + ', which gave a comfortable price of ' + usdK(applied.price) + ').' +
+        ' <button type="button" class="note-btn" data-act="undo">Go back to ' + usd(applied.down) + '</button>';
     }
+    // Only rewrite when the text changes, so a blur-triggered re-render doesn't swap the button mid-click.
+    if (note && note !== lastNote) { $('suggestNote').innerHTML = note; lastNote = note; }
 
     var gap = b.price - c.price;
     $('gapText').textContent = gap > 1000
@@ -198,6 +206,25 @@
     var st = D.zipToState(this.value);
     if (st) stateSel.value = st;
   });
+
+  // Suggested down payment: offered with a button, applied only when clicked, and undoable.
+  var applied = null;     // { down, price } the user had before applying, or null
+  var pendingDown = null; // the suggestion currently on offer
+  var lastNote = '';
+  $('suggestNote').addEventListener('click', function (e) {
+    var act = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (!act) return;
+    var down = $('down');
+    if (act === 'apply' && pendingDown != null) {
+      applied = { down: num('down') || 0, price: A.calculate(resolveInputs()).comfortable.price };
+      down.value = withCommas(String(pendingDown));
+    } else if (act === 'undo' && applied) {
+      down.value = withCommas(String(applied.down));
+      applied = null;
+    }
+    render();
+  });
+  $('down').addEventListener('input', function () { applied = null; });
 
   // Dollar fields show thousands separators as you type ("50000" -> "50,000").
   // The caret stays after the same digit; num() already strips commas.

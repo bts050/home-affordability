@@ -101,6 +101,8 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 .intro .start { margin: 0; color: var(--muted); font-size: 0.88rem; }
 .assume { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: #fdf6e7; border: 1px solid #f1dfb5; font-size: 0.88rem; }
 .suggest { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: var(--comfy-soft); border: 1px solid #b7e0d9; font-size: 0.9rem; }
+.note-btn { margin-left: 4px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--comfy, #0f766e); background: #fff; color: var(--comfy, #0f766e); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.note-btn:hover { background: var(--comfy, #0f766e); color: #fff; }
 .whatif { margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
 .whatif li { padding: 8px 12px; border-left: 3px solid var(--line); margin-bottom: 6px; background: var(--panel); border-radius: 0 8px 8px 0; }
 .whatif:empty { display: none; }

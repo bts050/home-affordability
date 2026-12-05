@@ -119,7 +119,7 @@
   }
 
   function cashChart(host, d) {
-    var sg = d.r.suggestion, down = sg ? sg.down : d.i.down, have = d.i.cashSavings;
+    var down = d.i.down, have = d.i.cashSavings;
     var start = have != null ? have : down + d.c.closingCosts + d.c.reserve, cur = start;
     var steps = [{ label: have != null ? 'Your savings' : 'Cash needed', short: have != null ? 'Savings' : 'Cash needed', from: 0, to: start, color: '#5b6475', total: true, unit: '' }];
     [['Down payment', 'Down', down, '#257de0'], ['Closing costs', 'Closing', d.c.closingCosts, '#f47230'], ['Emergency reserve', 'Reserve', d.c.reserve, '#00b894']].forEach(function (x) {
@@ -134,7 +134,7 @@
     var base = Math.round(d.i.rate * 1000) / 1000, rows = [];
     for (var k = -2; k <= 2; k++) {
       var r = Math.max(0, base + k * 0.01), rr = d.calculate(Object.assign({}, d.i, { rate: r }));
-      rows.push({ rate: r, bank: rr.bankMax.price, comfy: rr.suggestion ? rr.suggestion.result.price : rr.comfortable.price, now: k === 0 });
+      rows.push({ rate: r, bank: rr.bankMax.price, comfy: rr.comfortable.price, now: k === 0 });
     }
     return rows;
   }
@@ -197,10 +197,10 @@
     ]);
   }
   function cashTable(host, d) {
-    var sg = d.r.suggestion, down = sg ? sg.down : d.i.down, have = d.i.cashSavings, m = have != null ? '−' : '';
+    var down = d.i.down, have = d.i.cashSavings, m = have != null ? '−' : '';
     var rows = [];
     if (have != null) rows.push(['Your savings', usd(have)]);
-    rows.push(['Down payment' + (sg ? ' <span class="tag limit">suggested</span>' : ''), m + usd(down)]);
+    rows.push(['Down payment', m + usd(down)]);
     rows.push(['Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)', m + usd(d.c.closingCosts)]);
     rows.push(['Emergency reserve (' + d.i.reserveMonths + ' mo)' + tag('?', 'Months of essential spending: living expenses, debts and housing.'), m + usd(d.c.reserve)]);
     rows.push(cls(have != null ? ['Left over', usd(have - d.c.cashNeeded)] : ['Cash needed', usd(d.c.cashNeeded)], 'total'));
