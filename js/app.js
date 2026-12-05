@@ -105,6 +105,7 @@
     }).join('');
   }
   function total(label) { var r = [].slice.call(arguments); r.cls = 'total'; return r; }
+  var LIMIT = '<span class="tag limit">Limit (fixed)</span> ';
   function sub(label) { var r = [].slice.call(arguments); r.cls = 'subtotal'; return r; }
 
   function render() {
@@ -151,9 +152,9 @@
       ['Insurance', usd(bc.insurance), usd(cc.insurance)],
       ['PMI', usd(bc.pmi), usd(cc.pmi)],
       ['HOA', usd(bc.hoa), usd(cc.hoa)],
-      sub('Lender payment', usd(bc.total), usd(cc.total - cc.maintenance)),
+      sub('Lender payment', LIMIT + usd(bc.total), '<span class="na">—</span>'),
       ['Maintenance', usd(bankMaint) + ' <span class="tag">not counted by lender</span>', usd(cc.maintenance)],
-      total('Real cost with maintenance', usd(bc.total + bankMaint), usd(cc.total))
+      total('Real cost with maintenance', usd(bc.total + bankMaint), LIMIT + usd(cc.total))
     ]) + '</tbody>';
 
     var cashRows = [
