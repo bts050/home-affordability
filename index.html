@@ -172,44 +172,35 @@
       <ul class="notes" id="notes"></ul>
 
       <div id="details">
-        <div class="grid">
+        <div class="details-head">
+          <h2>The breakdown</h2>
+          <div class="view-toggle" role="group" aria-label="Show all four cards as">
+            <button type="button" data-view-btn="chart" aria-pressed="true">Charts</button>
+            <button type="button" data-view-btn="table" aria-pressed="false">Tables</button>
+          </div>
+        </div>
+        <div class="grid" data-view="chart">
         <section class="panel result-card" data-card="cost" data-view="chart">
           <div class="card-head">
             <h3>Monthly cost of each home</h3>
-            <div class="view-toggle" role="group" aria-label="Monthly cost of each home: view as">
-              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
-              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
-            </div>
           </div>
           <div class="card-body"></div>
         </section>
         <section class="panel result-card" data-card="budget" data-view="chart">
           <div class="card-head">
             <h3>Where your take-home goes</h3>
-            <div class="view-toggle" role="group" aria-label="Where your take-home goes: view as">
-              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
-              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
-            </div>
           </div>
           <div class="card-body"></div>
         </section>
         <section class="panel result-card" data-card="cash" data-view="chart">
           <div class="card-head">
             <h3>Cash to close</h3>
-            <div class="view-toggle" role="group" aria-label="Cash to close: view as">
-              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
-              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
-            </div>
           </div>
           <div class="card-body"></div>
         </section>
         <section class="panel result-card" data-card="rate" data-view="chart">
           <div class="card-head">
             <h3>Price at different rates</h3>
-            <div class="view-toggle" role="group" aria-label="Price at different rates: view as">
-              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
-              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
-            </div>
           </div>
           <div class="card-body"></div>
         </section>

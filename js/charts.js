@@ -232,10 +232,12 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-view-btn]');
     if (!btn) return;
-    var card = btn.closest('[data-card]');
-    card.dataset.view = btn.dataset.viewBtn;
-    card.querySelectorAll('[data-view-btn]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
-    renderCard(card);
+    // One toggle switches all four cards together.
+    var v = btn.dataset.viewBtn;
+    document.querySelectorAll('[data-card]').forEach(function (card) { card.dataset.view = v; });
+    document.querySelectorAll('.grid[data-view]').forEach(function (g) { g.dataset.view = v; });
+    document.querySelectorAll('[data-view-btn]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.viewBtn === v)); });
+    renderAll();
   });
   var resizeTimer;
   root.addEventListener && root.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAll, 120); });
