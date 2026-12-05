@@ -152,7 +152,7 @@
       ['Insurance', usd(bc.insurance), usd(cc.insurance)],
       ['PMI', usd(bc.pmi), usd(cc.pmi)],
       ['HOA', usd(bc.hoa), usd(cc.hoa)],
-      sub('Lender payment', LIMIT + usd(bc.total), '<span class="na">—</span>'),
+      sub('Lender payment', LIMIT + usd(bc.total), usd(cc.total - cc.maintenance)),
       ['Maintenance', usd(bankMaint) + ' <span class="tag">not counted by lender</span>', usd(cc.maintenance)],
       total('Real cost with maintenance', usd(bc.total + bankMaint), LIMIT + usd(cc.total))
     ]) + '</tbody>';

@@ -89,7 +89,6 @@ tr.subtotal th, tr.subtotal td { font-weight: 600; border-top: 1px solid var(--i
 tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
 .tag { display: inline-block; font-size: 0.68rem; padding: 1px 6px; border-radius: 99px; background: #eef0f3; color: var(--muted); vertical-align: middle; font-weight: 500; }
 .tag.limit { background: #fdf0d5; color: #8a5a00; font-weight: 600; }
-.na { color: #9aa1ad; }
 .fine { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
 
 .assumptions summary { cursor: pointer; font-weight: 600; }
