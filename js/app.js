@@ -199,6 +199,29 @@
     if (st) stateSel.value = st;
   });
 
+  // Dollar fields show thousands separators as you type ("50000" -> "50,000").
+  // The caret stays after the same digit; num() already strips commas.
+  function withCommas(s) {
+    var clean = s.replace(/[^\d.]/g, '');
+    var dot = clean.indexOf('.');
+    var whole = dot < 0 ? clean : clean.slice(0, dot);
+    var frac = dot < 0 ? '' : '.' + clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    whole = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return whole + frac;
+  }
+  [].forEach.call(document.querySelectorAll('.money input'), function (el) {
+    el.addEventListener('input', function () {
+      var pos = el.selectionStart == null ? el.value.length : el.selectionStart;
+      var digitsBefore = el.value.slice(0, pos).replace(/[^\d.]/g, '').length;
+      var out = withCommas(el.value);
+      if (out === el.value) return;
+      el.value = out;
+      var k = 0, p = 0;
+      while (p < out.length && k < digitsBefore) { if (/[\d.]/.test(out[p])) k++; p++; }
+      try { el.setSelectionRange(p, p); } catch (e) { /* not focused */ }
+    });
+  });
+
   // Input tabs (Basics / Spending / Loan / Cash & rules).
   var tabs = [].slice.call(document.querySelectorAll('.input-tabs [role="tab"]'));
   function selectTab(t, focus) {
