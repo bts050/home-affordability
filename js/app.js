@@ -88,7 +88,8 @@
       maintRate: pick(num('maintPct'), DEF.maintPct) / 100,
       // PMI: tiered by down payment share unless the user typed a flat rate.
       pmiRate: pick(num('pmiPct'), 0) / 100,
-      pmiTiers: num('pmiPct') == null ? D.PMI_TIERS : null,
+      pmiTiers: num('pmiPct') == null ? D.pmiTiersFor(val('score') || D.DEFAULT_SCORE) : null,
+      score: val('score') || D.DEFAULT_SCORE,
       hoa: pick(num('hoa'), DEF.hoa),
       cashSavings: num('cashSavings'),
       closingRate: pick(num('closingPct'), DEF.closingPct) / 100,
@@ -217,7 +218,7 @@
         : 'Take-home pay entered by you.',
       'Location: ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
-        ? 'by down payment: 15–20% down 0.23%, 10–15% 0.46%, 5–10% 0.66%, under 5% 0.87% of the loan per year (one insurer\'s rates for a 720–739 credit score; lower scores pay more).'
+        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Refine.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
       'Default spending split for blank fields: living expenses 50%, savings 10%, cushion 5% of take-home pay.',

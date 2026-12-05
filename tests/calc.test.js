@@ -171,3 +171,13 @@ test('tiered PMI: price never decreases with budget, never overspends, and hits 
   const p = { ...base, down: 40000, pmiTiers: TIERS };
   near(Afford.monthlyCosts(Afford.solvePrice(3000, p), p).total, 3000);
 });
+
+test('PMI by credit score: every row has 4 tiers, lower scores never pay less', () => {
+  const order = ['760+', '740-759', '720-739', '700-719', '680-699', '660-679', '640-659', '620-639'];
+  assert.deepEqual(Object.keys(Data.PMI_BY_SCORE), order);
+  for (let k = 1; k < order.length; k++) {
+    const hi = Data.PMI_BY_SCORE[order[k - 1]], lo = Data.PMI_BY_SCORE[order[k]];
+    hi.forEach((r, c) => assert.ok(lo[c] >= r, `${order[k]} col ${c}`));
+  }
+  assert.deepEqual(Data.pmiTiersFor('bogus'), Data.pmiTiersFor('720-739'));
+});

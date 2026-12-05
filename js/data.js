@@ -59,12 +59,28 @@
     WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'
   };
 
-  // Borrower-paid monthly PMI, annual rate as a share of the loan, by down payment share of price.
-  // [minimum down share, annual rate]. Below 20% down only. Credit score 720-739 row of Arch Mortgage
-  // Insurance's rate card (checked 2026-11-17), as reported by The Mortgage Reports, "PMI Rates by Credit
-  // Score and Down Payment" (2026-11-24), https://themortgagereports.com/137624/pmi-rates-by-credit-score
-  // ESTIMATE: one insurer, one credit tier, not a quote. Lower scores pay more. TODO(verify) before launch.
-  var PMI_TIERS = [[0.15, 0.0023], [0.10, 0.0046], [0.05, 0.0066], [0.03, 0.0087]];
+  // Borrower-paid monthly PMI, annual rate as a share of the loan, by credit score and down payment.
+  // Columns: down payment share 3-<5%, 5-<10%, 10-<15%, 15-<20% (below 3% uses the 3% column).
+  // Source: Arch Mortgage Insurance rate card (checked 2026-11-17), as reported by The Mortgage Reports,
+  // "PMI Rates by Credit Score and Down Payment" (2026-11-24), https://themortgagereports.com/137624/pmi-rates-by-credit-score
+  // ESTIMATE: one insurer's standard pricing, not a quote. TODO(verify) before launch.
+  var PMI_BY_SCORE = {
+    '760+':    [0.0058, 0.0038, 0.0028, 0.0019],
+    '740-759': [0.0070, 0.0053, 0.0038, 0.0020],
+    '720-739': [0.0087, 0.0066, 0.0046, 0.0023],
+    '700-719': [0.0099, 0.0078, 0.0055, 0.0025],
+    '680-699': [0.0121, 0.0096, 0.0065, 0.0028],
+    '660-679': [0.0154, 0.0128, 0.0090, 0.0038],
+    '640-659': [0.0165, 0.0133, 0.0091, 0.0040],
+    '620-639': [0.0186, 0.0142, 0.0094, 0.0044]
+  };
+  var DEFAULT_SCORE = '720-739';
+  // Tiers in calc.js format: [[minimum down share, annual rate], ...]
+  function pmiTiersFor(score) {
+    var r = PMI_BY_SCORE[score] || PMI_BY_SCORE[DEFAULT_SCORE];
+    return [[0.15, r[3]], [0.10, r[2]], [0.05, r[1]], [0.03, r[0]]];
+  }
+  var PMI_TIERS = pmiTiersFor(DEFAULT_SCORE);
 
   // 2026 federal income tax. Source: IRS, "IRS releases tax inflation adjustments for tax year 2026"
   // (Rev. Proc. 2025-32), https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill
@@ -121,6 +137,9 @@
     FEDERAL_2026: FEDERAL_2026,
     PAYROLL_2026: PAYROLL_2026,
     PMI_TIERS: PMI_TIERS,
+    PMI_BY_SCORE: PMI_BY_SCORE,
+    DEFAULT_SCORE: DEFAULT_SCORE,
+    pmiTiersFor: pmiTiersFor,
     zipToState: zipToState,
     insurancePct: function (st) { return INSURANCE_ANNUAL_AT_400K[st] / 400000 * 100; }
   };
