@@ -49,6 +49,10 @@
 
     var stateTaxDefault = st ? D.STATE_INCOME_TAX_PCT[st] : US.income;
     var taxDefault = st ? D.PROPERTY_TAX_PCT[st] : US.tax;
+    // A ZIP in the chosen state switches property tax to that county's average.
+    var county = SRC ? null : countyFor($('zip').value);
+    if (county && county.state !== st) county = null;
+    if (county) taxDefault = county.rate;
     var insDefault = st ? D.insurancePct(st) : US.ins;
 
     var est = A.estimateTakeHome({
@@ -74,7 +78,7 @@
     }
 
     var i = {
-      state: st, filing: filing, grossAnnual: grossAnnual,
+      state: st, county: county ? county.name : '', filing: filing, grossAnnual: grossAnnual,
       takeHome: takeHome, takeHomeEstimated: takeHomeEntered == null, estimate: est,
       debts: pick(num('debts'), 0),
       down: pick(num('down'), 0),
@@ -190,7 +194,7 @@
       i.takeHomeEstimated
         ? 'Take-home estimated (approximate): ' + usd(e.gross / 12) + ' gross − ' + usd(e.k401 / 12) + ' 401(k) − ' + usd(e.health / 12) + ' health − ' + usd(e.federal / 12) + ' federal − ' + usd((e.socialSecurity + e.medicare) / 12) + ' FICA − ' + usd(e.state / 12) + ' state/local, per month. Uses the standard deduction and ignores credits.'
         : 'Take-home pay entered by you.',
-      'Location: ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
+      'Location: ' + (i.county ? i.county + ' (property tax is the county average)' : i.state ? D.STATE_NAMES[i.state] + ' (state averages)' : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
         ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in the Loan tab.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
@@ -201,11 +205,46 @@
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
   }
 
-  // ZIP picks the state (only the state is used).
-  $('zip').addEventListener('input', function () {
-    var st = D.zipToState(this.value);
+  // ZIP -> state, and ZIP -> county property tax. The county table (js/county-tax.js, ~120 KB gzipped)
+  // loads from this site only once someone types a full ZIP; nothing is sent anywhere.
+  var countyState = 'idle'; // idle | loading | ready | failed
+  function loadCounties() {
+    if (countyState !== 'idle') return;
+    countyState = 'loading';
+    var s = document.createElement('script');
+    s.src = 'js/county-tax.js';
+    s.onload = function () { countyState = window.COUNTY_TAX ? 'ready' : 'failed'; zipChanged(); };
+    s.onerror = function () { countyState = 'failed'; zipChanged(); };
+    document.head.appendChild(s);
+  }
+  function countyFor(zip) {
+    var T = window.COUNTY_TAX;
+    if (!T || !/^\d{5}$/.test(zip)) return null;
+    var list = T.z[zip.slice(0, 3)], tail = zip.slice(3);
+    if (!list) return null;
+    for (var k = 0; k < list.length; k += 5) {
+      if (list.substr(k, 2) === tail) {
+        var c = T.c[parseInt(list.substr(k + 2, 3), 16)];
+        return { name: c[0], state: c[1], rate: c[2] };
+      }
+    }
+    return null;
+  }
+  function zipChanged(keepState) {
+    var zip = $('zip').value.replace(/\D/g, ''), hint = $('zipHint');
+    var st = keepState === true ? null : D.zipToState(zip);
     if (st) stateSel.value = st;
-  });
+    if (zip.length === 5 && countyState === 'idle') loadCounties();
+    var c = countyFor(zip);
+    if (zip.length < 5) hint.textContent = 'A ZIP code sets your county\'s property tax rate.';
+    else if (countyState === 'loading') hint.textContent = 'Looking up your county…';
+    else if (c && c.state === stateSel.value) hint.textContent = 'Property tax: ' + c.name + ' average, ' + pct(c.rate) + ' of home value a year.';
+    else if (c) hint.textContent = 'That ZIP is in ' + c.name + ', not the state selected. Using the state average.';
+    else hint.textContent = 'County not found for that ZIP. Using the state average property tax.';
+    render();
+  }
+  $('zip').addEventListener('input', function () { zipChanged(); });
+  stateSel.addEventListener('change', function () { zipChanged(true); });
 
   // Suggested down payment: offered with a button, applied only when clicked, and undoable.
   var applied = null;     // { down, price } the user had before applying, or null

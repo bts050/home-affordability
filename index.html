@@ -58,6 +58,7 @@
             <label class="field"><span>ZIP code</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="Optional"></label>
             <label class="field"><span>State</span><select id="state"></select></label>
           </div>
+          <p class="hint" id="zipHint" aria-live="polite">A ZIP code sets your county's property tax rate.</p>
         </div>
         <div class="tabpane" role="tabpanel" id="pane-spending" aria-labelledby="tab-spending" hidden>
           <label class="field">
@@ -207,7 +208,8 @@
           <ul id="assumptions"></ul>
         <ul class="sources">
           <li>Federal tax: 2026 brackets and standard deduction, <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener">IRS</a>. Social Security wage base $184,500, <a href="https://www.ssa.gov/OACT/COLA/cbbdet.html" target="_blank" rel="noopener">SSA</a>.</li>
-          <li>Property tax: state average effective rates, NAHB analysis of Census 2024 ACS. Your county can differ a lot.</li>
+          <li>Property tax with a ZIP code: county average effective rate (median tax paid ÷ median home value), Census ACS 2020–2024, compiled by <a href="https://countypropertytaxes.com/">County Property Taxes</a> (CC BY 4.0). ZIP to county from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0); a ZIP that crosses county lines uses its main county.</li>
+          <li>Property tax without a ZIP: state average effective rates, NAHB analysis of Census 2024 ACS.</li>
           <li>Insurance: state average premiums for $400k dwelling coverage, NerdWallet (May 2026), scaled to price.</li>
           <li>PMI: Arch MI rate card by credit score and down payment (Nov 2026), via <a href="https://themortgagereports.com/137624/pmi-rates-by-credit-score" target="_blank" rel="noopener">The Mortgage Reports</a>. One insurer, not a quote.</li>
           <li>Default rate: Freddie Mac weekly survey, 30-year fixed averaged 7.21% on Dec 3, 2026.</li>
