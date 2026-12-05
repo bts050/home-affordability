@@ -127,6 +127,12 @@
       limitedBy = 'lender limit (bank max)';
     }
 
+    // Minimum down payment (only set when we're suggesting a down payment): conventional loans need ~3%.
+    if (i.minDownRate > 0 && price > i.down / i.minDownRate) {
+      price = i.down / i.minDownRate;
+      limitedBy = 'minimum down payment (3%)';
+    }
+
     // Emergency reserve = N months of essential spending at the new home:
     // living expenses + debt payments + the actual all-in housing cost at this price.
     // (Savings goal and cushion are left out: you'd pause those in an emergency.)
@@ -175,11 +181,53 @@
     };
   }
 
+  // Smallest down payment we'll suggest, as a share of price (conventional 97% LTV loans).
+  var MIN_DOWN_RATE = 0.03;
+
+  // Comfortable price if the buyer put `down` toward the purchase instead of what they entered.
+  function comfortableWithDown(i, down) {
+    var j = Object.assign({}, i, { down: down, minDownRate: MIN_DOWN_RATE });
+    return comfortable(j, bankMax(j));
+  }
+
+  // When total savings is known, find the down payment that gives the highest comfortable price.
+  // More down = bigger price from the monthly budget, but less cash left for closing costs and the reserve.
+  // We only search 0..min(entered down, savings): suggesting a SMALLER down payment fixes a cash squeeze;
+  // telling someone to put MORE of their savings into the house is a judgment call we leave to them.
+  // The curve has kinks (PMI at 20% down, the cash cap), so scan a coarse grid, refine around the best
+  // point, then round down to $100 so the suggestion is a clean number that still fits.
+  function suggestDown(i) {
+    if (i.cashSavings == null || i.cashSavings <= 0) return null;
+    var S = Math.min(i.cashSavings, i.down);
+    if (S <= 0) return null;
+    function best(lo, hi, steps, start) {
+      var b = start;
+      for (var k = 0; k <= steps; k++) {
+        var d = lo + (hi - lo) * k / steps;
+        var c = comfortableWithDown(i, d);
+        if (!b || c.price > b.result.price + 1e-6) b = { down: d, result: c };
+      }
+      return b;
+    }
+    var steps = 200, step = S / steps;
+    var b = best(0, S, steps, null);
+    b = best(Math.max(0, b.down - step), Math.min(S, b.down + step), 200, b);
+    var rounded = Math.floor(b.down / 100) * 100;
+    var r = comfortableWithDown(i, rounded);
+    return { down: rounded, result: r };
+  }
+
   // i: fully resolved inputs (see app.js resolveInputs)
   function calculate(i) {
     var bank = bankMax(i);
     var comf = comfortable(i, bank);
-    return { bankMax: bank, comfortable: comf };
+    var out = { bankMax: bank, comfortable: comf, suggestion: null };
+    var s = suggestDown(i);
+    // Only suggest when it moves the answer by more than rounding ($1,000).
+    if (s && s.result.price > comf.price + 1000) {
+      out.suggestion = { down: s.down, enteredDown: i.down, enteredPrice: comf.price, result: s.result };
+    }
+    return out;
   }
 
   var Afford = {
@@ -189,6 +237,7 @@
     estimateTakeHome: estimateTakeHome,
     bankMax: bankMax,
     comfortable: comfortable,
+    suggestDown: suggestDown,
     calculate: calculate
   };
 

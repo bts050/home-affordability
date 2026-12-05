@@ -132,18 +132,30 @@
     $('details').hidden = empty;
     $('gapText').hidden = empty;
     if (empty) {
-      $('assumeNote').hidden = true;
+      $('assumeNote').hidden = true; $('suggestNote').hidden = true;
       $('notes').innerHTML = '';
       $('example').innerHTML = exampleText();
       return;
     }
 
-    var r = A.calculate(i), b = r.bankMax, c = r.comfortable;
+    var r = A.calculate(i), b = r.bankMax, sg = r.suggestion;
+    // With a suggestion, the comfortable column shows the suggested down payment's result.
+    var c = sg ? sg.result : r.comfortable;
+    var downUsed = sg ? sg.down : i.down;
 
     $('bankPrice').textContent = usdK(b.price);
     $('comfyPrice').textContent = usdK(c.price);
     $('bankSub').textContent = usd(b.costs.total) + '/mo. Limited by ' + b.limitedBy + '.';
-    $('comfySub').textContent = usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
+    $('comfySub').textContent = (sg ? 'With ' + usd(sg.down) + ' down (suggested). ' : '') +
+      usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
+
+    $('suggestNote').hidden = !sg;
+    if (sg) {
+      $('suggestNote').innerHTML = '<strong>Suggested down payment: ' + usd(sg.down) + '</strong> (you entered ' + usd(sg.enteredDown) + '). ' +
+        'Putting down ' + usd(sg.enteredDown - sg.down) + ' less keeps enough cash for closing costs and your ' + i.reserveMonths + '-month reserve, ' +
+        'and raises your comfortable price from ' + usdK(sg.enteredPrice) + ' to ' + usdK(c.price) + '.' +
+        (c.costs.pmiApplies ? ' That\'s under 20% down, so it includes PMI of about ' + usd(c.costs.pmi) + '/mo.' : '');
+    }
 
     var gap = b.price - c.price;
     $('gapText').textContent = gap > 1000
@@ -188,7 +200,7 @@
     ]) + '</tbody>';
 
     var cashRows = [
-      ['Down payment', usd(i.down)],
+      ['Down payment' + (sg ? ' <span class="tag limit">suggested</span>' : ''), usd(downUsed)],
       ['Closing costs (' + pct(i.closingRate * 100) + ')', usd(c.closingCosts)],
       ['Emergency reserve (' + i.reserveMonths + ' mo of essential spending)', usd(c.reserve)],
       total('Cash needed', usd(c.cashNeeded))

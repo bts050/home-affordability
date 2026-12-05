@@ -112,3 +112,34 @@ test('every state has all three data points', () => {
     assert.ok(Data.STATE_INCOME_TAX_PCT[st] >= 0, st);
   }
 });
+
+test('suggested down payment beats the entered one when cash is tight, and still fits savings', () => {
+  const i = {
+    grossAnnual: 120000, debts: 450, down: 50000, rate: 0.072, years: 30, taxRate: 0.018, insRate: 0.008,
+    maintRate: 0.01, pmiRate: 0.005, hoa: 0, frontDti: 0.28, backDti: 0.36, takeHome: 6780, nonHousing: 3390,
+    savingsGoal: 678, buffer: 339, reserveMonths: 6, closingRate: 0.03, cashSavings: 80000
+  };
+  const r = Afford.calculate(i);
+  assert.ok(r.suggestion, 'expected a suggestion');
+  const s = r.suggestion;
+  assert.ok(s.down < 50000 && s.down >= 0);
+  assert.ok(s.result.price > r.comfortable.price + 1000);
+  assert.ok(s.result.cashNeeded <= 80000 + 0.01);
+  assert.ok(s.down >= 0.03 * s.result.price - 0.01, 'suggestion must be at least 3% down');
+  // No smaller down payment on a $500 grid does meaningfully better.
+  for (let d = 0; d <= 50000; d += 500) {
+    const c = Afford.calculate({ ...i, down: d }).comfortable;
+    if (d < 0.03 * c.price) continue; // below minimum down, not a valid alternative
+    assert.ok(c.price <= s.result.price + 500, `down ${d} gives ${c.price} > ${s.result.price}`);
+  }
+});
+
+test('no suggestion without savings, or when cash is plentiful (never suggests putting more down)', () => {
+  const i = {
+    grossAnnual: 120000, debts: 450, down: 50000, rate: 0.072, years: 30, taxRate: 0.018, insRate: 0.008,
+    maintRate: 0.01, pmiRate: 0.005, hoa: 0, frontDti: 0.28, backDti: 0.36, takeHome: 6780, nonHousing: 3390,
+    savingsGoal: 678, buffer: 339, reserveMonths: 6, closingRate: 0.03, cashSavings: null
+  };
+  assert.equal(Afford.calculate(i).suggestion, null);
+  assert.equal(Afford.calculate({ ...i, cashSavings: 500000 }).suggestion, null);
+});
