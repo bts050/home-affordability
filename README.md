@@ -13,12 +13,16 @@ Open `index.html` in a browser. That's it.
 
 Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
 
+Two looks ship. **Modern** is the default. **Professional** is the partner / white-label look, with a brand bar on top: add `?theme=pro&brand=Your%20Firm%20Name` (combine with `&embed=1` for an iframe). Fonts are self-hosted in `fonts/`, so the page makes no outside requests.
+
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The page |
-| `css/styles.css` | Styling |
+| `css/styles.css` | Base layout and styling |
+| `css/themes.css` | Modern (default) and Professional themes, font declarations |
+| `fonts/` | Plus Jakarta Sans and IBM Plex Sans (SIL Open Font License, licenses included) |
 | `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
 | `js/calc.js` | The math. Pure functions, no DOM. |
 | `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |

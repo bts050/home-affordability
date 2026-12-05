@@ -26,7 +26,7 @@
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    for (var k in attrs) { if (/^var\(/.test(attrs[k])) e.style.setProperty(k, attrs[k]); else e.setAttribute(k, attrs[k]); }
     if (parent) parent.appendChild(e);
     return e;
   }
@@ -114,7 +114,7 @@
     [['Living expenses', 'Living', i.nonHousing], ['Debt payments', 'Debts', i.debts], ['Savings beyond 401(k)', 'Savings', i.savingsGoal], ['Cushion', 'Cushion', i.buffer]].forEach(function (x) {
       steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: '#c3c8d0' }); cur -= x[2];
     });
-    steps.push({ label: 'Housing budget', short: 'Housing budget', from: 0, to: Math.max(0, cur), color: '#0f766e', total: true });
+    steps.push({ label: 'Housing budget', short: 'Housing budget', from: 0, to: Math.max(0, cur), color: 'var(--comfy)', total: true });
     waterfall(host, steps, 'Take-home ' + usd(i.takeHome) + ' a month leaves a housing budget of ' + usd(Math.max(0, cur)));
   }
 
@@ -144,14 +144,14 @@
     var W = width(host), rowH = 26, L = 78, R = 46, T = 4, H = T + rows.length * rowH + 4;
     var max = Math.max.apply(null, rows.map(function (x) { return x.bank; })) * 1.05 || 1;
     var x = function (v) { return L + v / max * (W - L - R); };
-    legend(host, [{ label: 'Comfortable', color: '#0f766e' }, { label: 'Bank max', color: '#8a93a3' }]);
+    legend(host, [{ label: 'Comfortable', color: 'var(--comfy)' }, { label: 'Bank max', color: '#8a93a3' }]);
     var s = svg(host, W, H, 'Comfortable price and bank max at interest rates from ' + pctLabel(rows[0].rate) + ' to ' + pctLabel(rows[rows.length - 1].rate));
     rows.forEach(function (rw, k) {
       var yy = T + k * rowH + rowH / 2;
       if (rw.now) el('rect', { x: 0, y: yy - rowH / 2 + 1, width: W, height: rowH - 2, fill: '#f6f7f9', rx: 4 }, s);
       text(s, 0, yy + 4, pctLabel(rw.rate) + (rw.now ? ' today' : ''), { 'font-size': 11.5, fill: INK, 'font-weight': rw.now ? 700 : 400 });
       el('line', { x1: x(rw.comfy), x2: x(rw.bank), y1: yy, y2: yy, stroke: '#cfd4dc', 'stroke-width': 4, 'stroke-linecap': 'round' }, s);
-      tip(el('circle', { cx: x(rw.comfy), cy: yy, r: 6, fill: '#0f766e', stroke: '#fff', 'stroke-width': 2 }, s), 'Comfortable at ' + pctLabel(rw.rate) + ': ' + usd(rw.comfy));
+      tip(el('circle', { cx: x(rw.comfy), cy: yy, r: 6, fill: 'var(--comfy)', stroke: '#fff', 'stroke-width': 2 }, s), 'Comfortable at ' + pctLabel(rw.rate) + ': ' + usd(rw.comfy));
       tip(el('circle', { cx: x(rw.bank), cy: yy, r: 6, fill: '#8a93a3', stroke: '#fff', 'stroke-width': 2 }, s), 'Bank max at ' + pctLabel(rw.rate) + ': ' + usd(rw.bank));
       if (rw.now || k === 0 || k === rows.length - 1) {
         text(s, x(rw.comfy) - 9, yy + 4, usdK(rw.comfy), { 'text-anchor': 'end', 'font-size': 10.5, fill: INK });

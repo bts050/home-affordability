@@ -272,6 +272,13 @@
   $('calc').addEventListener('change', render);
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); });
 
+  // Partner name for the Professional theme's brand bar: ?theme=pro&brand=Acme%20Home%20Advisors
+  var brand = (location.search.match(/[?&]brand=([^&]*)/) || [])[1];
+  if (brand) {
+    try { brand = decodeURIComponent(brand.replace(/\+/g, ' ')).slice(0, 60); } catch (e) { brand = ''; }
+    if (brand) { $('brandName').textContent = brand; $('brandLogo').textContent = brand.charAt(0).toUpperCase(); }
+  }
+
   // ?embed=1 hides the page header/footer for iframe use on partner sites (disclaimer stays).
   if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');
 
