@@ -85,6 +85,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; }
 th[scope="row"], thead th:first-child { text-align: left; font-weight: 450; }
 thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+tr.subtotal th, tr.subtotal td { font-weight: 600; border-top: 1px solid var(--ink); }
 tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
 .tag { display: inline-block; font-size: 0.68rem; padding: 1px 6px; border-radius: 99px; background: #eef0f3; color: var(--muted); vertical-align: middle; font-weight: 500; }
 .fine { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }

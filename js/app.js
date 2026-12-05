@@ -105,6 +105,7 @@
     }).join('');
   }
   function total(label) { var r = [].slice.call(arguments); r.cls = 'total'; return r; }
+  function sub(label) { var r = [].slice.call(arguments); r.cls = 'subtotal'; return r; }
 
   function render() {
     var i = resolveInputs();
@@ -141,6 +142,7 @@
     ]);
 
     var bc = b.costs, cc = c.costs;
+    var bankMaint = b.price * i.maintRate / 12;
     $('costs').innerHTML = '<thead><tr><th></th><th>Bank max</th><th>Comfortable</th></tr></thead><tbody>' + rows([
       ['Home price', usdK(b.price), usdK(c.price)],
       ['Loan', usd(bc.loan), usd(cc.loan)],
@@ -149,8 +151,9 @@
       ['Insurance', usd(bc.insurance), usd(cc.insurance)],
       ['PMI', usd(bc.pmi), usd(cc.pmi)],
       ['HOA', usd(bc.hoa), usd(cc.hoa)],
-      ['Maintenance', usd(b.price * i.maintRate / 12) + ' <span class="tag">not counted</span>', usd(cc.maintenance)],
-      total('Monthly total', usd(bc.total + b.price * i.maintRate / 12), usd(cc.total))
+      sub('Lender payment', usd(bc.total), usd(cc.total - cc.maintenance)),
+      ['Maintenance', usd(bankMaint) + ' <span class="tag">not counted by lender</span>', usd(cc.maintenance)],
+      total('Real cost with maintenance', usd(bc.total + bankMaint), usd(cc.total))
     ]) + '</tbody>';
 
     var cashRows = [
