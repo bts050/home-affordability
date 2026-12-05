@@ -1,0 +1,98 @@
+// Run with: node --test tests/
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Afford = require('../js/calc.js');
+const Data = require('../js/data.js');
+
+const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
+
+const base = { down: 40000, rate: 0.07, years: 30, taxRate: 0.012, insRate: 0.006, maintRate: 0.01, pmiRate: 0.005, hoa: 0, pmiThreshold: 0.2 };
+
+test('P&I factor matches textbook payment ($300k, 6%, 30y = $1,798.65)', () => {
+  near(300000 * Afford.piFactor(0.06, 30), 1798.65);
+  near(360000 * Afford.piFactor(0, 30), 1000); // zero-rate edge
+});
+
+test('solved price costs exactly the budget (no PMI branch)', () => {
+  const p = { ...base, down: 200000 };
+  const price = Afford.solvePrice(3000, p);
+  const c = Afford.monthlyCosts(price, p);
+  assert.equal(c.pmiApplies, false);
+  near(c.total, 3000);
+});
+
+test('solved price costs exactly the budget (PMI branch)', () => {
+  const p = { ...base, hoa: 150 };
+  const price = Afford.solvePrice(3000, p);
+  const c = Afford.monthlyCosts(price, p);
+  assert.equal(c.pmiApplies, true);
+  near(c.total, 3000);
+});
+
+test('PMI cliff: lands on exactly 20% down when PMI would push price below it', () => {
+  // Big PMI rate so the PMI branch falls below the 20%-down price while the no-PMI branch is above it.
+  const p = { ...base, down: 60000, pmiRate: 0.08 };
+  const twenty = p.down / 0.2;
+  const budget = Afford.monthlyCosts(twenty, p).total + 50; // a bit more than 20%-down cost
+  const price = Afford.solvePrice(budget, p);
+  near(price, twenty, 0.5);
+  assert.ok(Afford.monthlyCosts(price, p).total <= budget + 0.01);
+});
+
+test('price never decreases as budget rises, and never overspends', () => {
+  let prev = 0;
+  for (let b = 0; b <= 10000; b += 25) {
+    const price = Afford.solvePrice(b, base);
+    assert.ok(price >= prev - 1e-6, `price fell at budget ${b}`);
+    assert.ok(Afford.monthlyCosts(price, base).total <= b + 0.01 || price === 0, `overspent at ${b}`);
+    prev = price;
+  }
+});
+
+test('tiny budget: home cheaper than the down payment, no loan', () => {
+  const price = Afford.solvePrice(50, base);
+  assert.ok(price < base.down);
+  near(Afford.monthlyCosts(price, base).total, 50);
+});
+
+test('take-home estimator: single, $100k, no deductions, no state tax', () => {
+  const t = Afford.estimateTakeHome({ grossAnnual: 100000, filing: 'single', k401Pct: 0, healthMonthly: 0, stateTaxPct: 0 }, Data);
+  // Fed: taxable 83,900 -> 1,240 + 4,560 + 7,370 = 13,170. FICA 7.65% = 7,650.
+  near(t.parts.federal, 13170);
+  near(t.annual, 100000 - 13170 - 7650);
+});
+
+test('take-home estimator: Social Security caps at wage base', () => {
+  const t = Afford.estimateTakeHome({ grossAnnual: 300000, filing: 'single', k401Pct: 0, healthMonthly: 0, stateTaxPct: 0 }, Data);
+  near(t.parts.socialSecurity, 184500 * 0.062);
+  near(t.parts.medicare, 300000 * 0.0145 + 100000 * 0.009);
+});
+
+test('comfortable never exceeds bank max; cash cap binds when savings are thin', () => {
+  const i = {
+    grossAnnual: 120000, debts: 400, down: 50000, rate: 0.07, years: 30, taxRate: 0.01, insRate: 0.006,
+    maintRate: 0.01, pmiRate: 0.005, hoa: 0, frontDti: 0.28, backDti: 0.36, takeHome: 7000, nonHousing: 3000,
+    savingsGoal: 500, buffer: 300, reserveMonths: 3, closingRate: 0.03, cashSavings: null
+  };
+  const r = Afford.calculate(i);
+  assert.ok(r.comfortable.price <= r.bankMax.price);
+
+  const thin = Afford.calculate({ ...i, cashSavings: 70000 });
+  assert.equal(thin.comfortable.limitedBy, 'cash for closing costs + reserve');
+  near(thin.comfortable.cashNeeded, 70000, 1);
+});
+
+test('zip maps to state', () => {
+  assert.equal(Data.zipToState('60614'), 'IL');
+  assert.equal(Data.zipToState('94105'), 'CA');
+  assert.equal(Data.zipToState('00901'), null); // Puerto Rico not supported yet
+  assert.equal(Data.zipToState('12'), null);
+});
+
+test('every state has all three data points', () => {
+  for (const st of Object.keys(Data.STATE_NAMES)) {
+    assert.ok(Data.PROPERTY_TAX_PCT[st] > 0, st);
+    assert.ok(Data.INSURANCE_ANNUAL_AT_400K[st] > 0, st);
+    assert.ok(Data.STATE_INCOME_TAX_PCT[st] >= 0, st);
+  }
+});

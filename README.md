@@ -1,1 +1,53 @@
 # home-affordability
+
+A one-page calculator that shows two numbers side by side:
+
+- **Bank max**: what a lender would likely approve under the standard 28/36 debt-to-income rule.
+- **Comfortable**: what your *take-home* pay can carry after living expenses, debts, savings and a cushion, including maintenance (which lenders ignore), with a check that closing costs and an emergency reserve still fit in your savings.
+
+Plain HTML, CSS and JavaScript. No framework, no build step, no server. All math runs in the browser; nothing is stored or sent.
+
+## Run it
+
+Open `index.html` in a browser. That's it.
+
+Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The page |
+| `css/styles.css` | Styling |
+| `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
+| `js/calc.js` | The math. Pure functions, no DOM. |
+| `js/app.js` | Reads the form, fills defaults, renders results |
+| `tests/calc.test.js` | Unit checks for the math |
+
+## Tests
+
+```
+node --test tests/*.test.js
+```
+
+Needs Node 18+. No packages to install.
+
+## How the price is solved
+
+All-in monthly cost at price `P` with down payment `D`:
+
+```
+cost = (P − D)·f  +  P·(tax + insurance + maintenance)/12  +  PMI  +  HOA
+```
+
+where `f` is the monthly P&I payment per $1 of loan. Setting cost equal to the budget and solving for `P` gives a closed form. PMI turns on below 20% down, which creates a jump in cost at `P = D / 0.20`; `solvePrice` in `js/calc.js` solves both branches and picks the right one (sometimes exactly 20% down). The comfortable price is then capped by cash on hand (if savings are entered) and by the bank max.
+
+## Deploy (GitHub Pages)
+
+Settings → Pages → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`.
+
+## Before launch
+
+- Re-verify every figure in `js/data.js` (marked `TODO(verify)` where weakest). State income tax is a flat approximation, not real brackets.
+- Default mortgage rate (7.2%) is from Freddie Mac's weekly survey for Dec 3, 2026. Update it.
+- Default spending split (50% living / 10% savings / 5% cushion of take-home) is a rule of thumb, not data.

@@ -1,0 +1,188 @@
+/*
+ * Affordability engine. Pure functions, no DOM, no storage, no network.
+ * All rates passed in as decimals (0.012 = 1.2%). Money in dollars. "Monthly" unless named annual.
+ */
+(function (root) {
+  'use strict';
+
+  // Monthly principal & interest per $1 of loan.
+  function piFactor(annualRate, years) {
+    var n = years * 12;
+    if (n <= 0) return Infinity;
+    var r = annualRate / 12;
+    if (r === 0) return 1 / n;
+    return r / (1 - Math.pow(1 + r, -n));
+  }
+
+  // Monthly cost breakdown of owning a home at a given price.
+  // p: { down, rate, years, taxRate, insRate, maintRate, pmiRate, hoa, pmiThreshold }
+  function monthlyCosts(price, p) {
+    var loan = Math.max(0, price - p.down);
+    var pmiApplies = loan > 0 && p.down < (p.pmiThreshold) * price;
+    var c = {
+      price: price,
+      loan: loan,
+      principalInterest: loan * piFactor(p.rate, p.years),
+      propertyTax: price * p.taxRate / 12,
+      insurance: price * p.insRate / 12,
+      maintenance: price * p.maintRate / 12,
+      pmi: pmiApplies ? loan * p.pmiRate / 12 : 0,
+      hoa: p.hoa || 0,
+      pmiApplies: pmiApplies
+    };
+    c.total = c.principalInterest + c.propertyTax + c.insurance + c.maintenance + c.pmi + c.hoa;
+    return c;
+  }
+
+  // Largest price whose all-in monthly cost equals `budget`. Solved in closed form.
+  //
+  //   budget - hoa = (price - down) * (f + pmi/12) + price * k
+  //     where f = P&I factor, k = (tax + ins + maint) / 12
+  //   => price = (budget - hoa + down * (f + pmi/12)) / (f + pmi/12 + k)
+  //
+  // PMI switches on below 20% down, so cost jumps at price = down / 0.20. Handled by solving both
+  // branches: P0 (no PMI) is valid if it keeps >= 20% down. Otherwise, any price above down/0.20
+  // carries PMI, so the answer is the larger of P1 (PMI branch) and down/0.20 (exactly 20% down,
+  // which is affordable without PMI because cost there is below budget).
+  function solvePrice(budget, p) {
+    var f = piFactor(p.rate, p.years);
+    var k = (p.taxRate + p.insRate + p.maintRate) / 12;
+    var net = budget - (p.hoa || 0);
+    if (net <= 0) return 0;
+
+    // If even the down payment alone (no loan) costs more than the budget to carry, no loan applies.
+    if (net <= p.down * k) return net / k;
+
+    var p0 = (net + p.down * f) / (f + k);
+    var threshold = p.pmiThreshold;
+    if (threshold <= 0 || p.pmiRate <= 0) return p0;
+    var twentyDownPrice = p.down / threshold;
+    if (p0 <= twentyDownPrice) return p0;
+
+    var g = f + p.pmiRate / 12;
+    var p1 = (net + p.down * g) / (g + k);
+    return Math.max(p1, twentyDownPrice);
+  }
+
+  // Rough annual take-home estimate. Approximate by design: one earner's payroll-tax treatment,
+  // standard deduction, flat state rate. Health premiums treated as pre-tax (Section 125).
+  // in: { grossAnnual, filing: 'single'|'mfj', k401Pct, healthMonthly, stateTaxPct }
+  function estimateTakeHome(i, data) {
+    var fed = data.FEDERAL_2026[i.filing] || data.FEDERAL_2026.single;
+    var pay = data.PAYROLL_2026;
+    var gross = Math.max(0, i.grossAnnual || 0);
+    var k401 = gross * (i.k401Pct || 0) / 100;
+    var health = Math.max(0, i.healthMonthly || 0) * 12;
+
+    var fedTaxable = Math.max(0, gross - k401 - health - fed.standardDeduction);
+    var fedTax = 0;
+    for (var b = 0; b < fed.brackets.length; b++) {
+      var lo = fed.brackets[b][0];
+      var hi = b + 1 < fed.brackets.length ? fed.brackets[b + 1][0] : Infinity;
+      if (fedTaxable > lo) fedTax += (Math.min(fedTaxable, hi) - lo) * fed.brackets[b][1];
+    }
+
+    var ficaWages = Math.max(0, gross - health); // 401(k) deferrals are still subject to FICA
+    var ss = Math.min(ficaWages, pay.ssWageBase) * pay.ssRate;
+    var medThreshold = pay.addlMedicareThreshold[i.filing] || pay.addlMedicareThreshold.single;
+    var medicare = ficaWages * pay.medicareRate + Math.max(0, ficaWages - medThreshold) * pay.addlMedicareRate;
+
+    var stateTax = Math.max(0, gross - k401 - health) * (i.stateTaxPct || 0) / 100;
+
+    var annual = gross - k401 - health - fedTax - ss - medicare - stateTax;
+    return {
+      monthly: annual / 12,
+      annual: annual,
+      parts: { gross: gross, k401: k401, health: health, federal: fedTax, socialSecurity: ss, medicare: medicare, state: stateTax }
+    };
+  }
+
+  // Standard lender DTI: housing (PITI + PMI + HOA) <= frontPct of gross,
+  // housing + other debts <= backPct of gross. Lenders ignore maintenance.
+  function bankMax(i) {
+    var grossMo = i.grossAnnual / 12;
+    var front = grossMo * i.frontDti;
+    var back = grossMo * i.backDti - i.debts;
+    var budget = Math.max(0, Math.min(front, back));
+    var params = loanParams(i, 0);
+    var price = solvePrice(budget, params);
+    return {
+      price: price,
+      budget: budget,
+      limitedBy: back < front ? 'back-end DTI (debts)' : 'front-end DTI (housing)',
+      costs: monthlyCosts(price, params)
+    };
+  }
+
+  // Take-home model: what's left after living costs, debts, savings and a buffer goes to housing.
+  function comfortable(i, bank) {
+    var budget = i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer;
+    var params = loanParams(i, i.maintRate);
+    var price = budget > 0 ? solvePrice(budget, params) : 0;
+    var notes = [];
+    var limitedBy = 'monthly budget';
+
+    // Cash check: down payment + closing costs + emergency reserve must all come out of savings.
+    var reserve = i.reserveMonths * (i.nonHousing + i.debts + Math.max(0, budget));
+    var cashCap = null;
+    if (i.cashSavings != null) {
+      cashCap = i.closingRate > 0 ? (i.cashSavings - i.down - reserve) / i.closingRate : Infinity;
+      if (cashCap < price) {
+        price = Math.max(0, cashCap);
+        limitedBy = 'cash for closing costs + reserve';
+      }
+      if (cashCap <= i.down) {
+        notes.push('Your down payment leaves too little savings for closing costs and an emergency reserve. Try a smaller down payment.');
+      }
+    }
+
+    if (bank && price > bank.price) {
+      price = bank.price;
+      limitedBy = 'lender limit (bank max)';
+    }
+
+    if (budget <= 0) {
+      notes.push('After expenses, debts, savings and buffer, nothing is left for housing.');
+      limitedBy = 'monthly budget';
+    }
+
+    return {
+      price: price,
+      budget: Math.max(0, budget),
+      limitedBy: limitedBy,
+      reserve: reserve,
+      closingCosts: price * i.closingRate,
+      cashNeeded: i.down + price * i.closingRate + reserve,
+      cashCap: cashCap,
+      notes: notes,
+      costs: monthlyCosts(price, params)
+    };
+  }
+
+  function loanParams(i, maintRate) {
+    return {
+      down: i.down, rate: i.rate, years: i.years, taxRate: i.taxRate, insRate: i.insRate,
+      maintRate: maintRate, pmiRate: i.pmiRate, hoa: i.hoa, pmiThreshold: 0.20
+    };
+  }
+
+  // i: fully resolved inputs (see app.js resolveInputs)
+  function calculate(i) {
+    var bank = bankMax(i);
+    var comf = comfortable(i, bank);
+    return { bankMax: bank, comfortable: comf };
+  }
+
+  var Afford = {
+    piFactor: piFactor,
+    monthlyCosts: monthlyCosts,
+    solvePrice: solvePrice,
+    estimateTakeHome: estimateTakeHome,
+    bankMax: bankMax,
+    comfortable: comfortable,
+    calculate: calculate
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = Afford;
+  else root.Afford = Afford;
+})(this);
