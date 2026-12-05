@@ -13,7 +13,13 @@ Open `index.html` in a browser. That's it.
 
 Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
 
-Two looks ship. **Modern** is the default. **Professional** is the partner / white-label look, with a brand bar on top: add `?theme=pro&brand=Your%20Firm%20Name` (combine with `&embed=1` for an iframe). Fonts are self-hosted in `fonts/`, so the page makes no outside requests.
+**Partner branding.** The page has one look. To match a partner's brand, add URL parameters:
+`?brand=Acme%20Home%20Advisors` shows a brand bar with the firm's name, `&accent=1f5fa8` sets the brand colour
+(the Comfortable card, buttons, tabs and the Comfortable marks in charts; lighter and darker shades are mixed from it),
+and `&bar=16202c` sets the brand bar colour. Combine with `&embed=1` for an iframe. For a permanent copy, change `--comfy`
+and `--brandbar` at the top of `css/theme.css` instead. Pick an accent dark enough for white text (4.5:1 contrast).
+Chart series colours and the gold "Limit" marks stay fixed because they carry meaning. Fonts are self-hosted in `fonts/`,
+so the page makes no outside requests.
 
 ## Files
 
@@ -21,8 +27,8 @@ Two looks ship. **Modern** is the default. **Professional** is the partner / whi
 |---|---|
 | `index.html` | The page |
 | `css/styles.css` | Base layout and styling |
-| `css/themes.css` | Modern (default) and Professional themes, font declarations |
-| `fonts/` | Plus Jakarta Sans and IBM Plex Sans (SIL Open Font License, licenses included) |
+| `css/theme.css` | The page's look, brand colour variables, font declarations |
+| `fonts/` | IBM Plex Sans (SIL Open Font License, license included) |
 | `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
 | `js/calc.js` | The math. Pure functions, no DOM. |
 | `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |

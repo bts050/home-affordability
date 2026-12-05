@@ -272,12 +272,24 @@
   $('calc').addEventListener('change', render);
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); });
 
-  // Partner name for the Professional theme's brand bar: ?theme=pro&brand=Acme%20Home%20Advisors
-  var brand = (location.search.match(/[?&]brand=([^&]*)/) || [])[1];
-  if (brand) {
-    try { brand = decodeURIComponent(brand.replace(/\+/g, ' ')).slice(0, 60); } catch (e) { brand = ''; }
-    if (brand) { $('brandName').textContent = brand; $('brandLogo').textContent = brand.charAt(0).toUpperCase(); }
+  // Partner branding from the URL, e.g. ?brand=Acme%20Home%20Advisors&accent=1f5fa8&bar=16202c
+  // brand: shows the brand bar with that name. accent: the one brand colour (every shade is mixed from it).
+  // bar: brand bar background. Colours must be 6-digit hex; anything else is ignored.
+  function param(k) {
+    var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)'));
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
   }
+  var brand = param('brand').trim().slice(0, 60), html = document.documentElement;
+  if (brand) {
+    $('brandName').textContent = brand;
+    $('brandLogo').textContent = brand.charAt(0).toUpperCase();
+    html.classList.add('has-brand');
+  }
+  [['accent', '--comfy'], ['bar', '--brandbar']].forEach(function (x) {
+    var v = param(x[0]).replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(v)) html.style.setProperty(x[1], '#' + v);
+  });
 
   // ?embed=1 hides the page header/footer for iframe use on partner sites (disclaimer stays).
   if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');
