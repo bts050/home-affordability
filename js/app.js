@@ -142,16 +142,16 @@
     $('bankPrice').textContent = usdK(b.price);
     $('comfyPrice').textContent = usdK(c.price);
     $('bankSub').textContent = usd(b.costs.total) + '/mo. Limited by ' + b.limitedBy + '.';
-    $('comfySub').textContent = (applied ? 'With ' + usd(i.down) + ' down (suggested). ' : '') +
-      usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
+    $('comfySub').textContent = c.price < 1 ? 'No realistic home fits these inputs. See the notes below.'
+      : (applied ? 'With ' + usd(i.down) + ' down (suggested). ' : '') + usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
 
     var sc = sg && sg.result, note = '';
     $('suggestNote').hidden = !sg && !applied;
     if (sg) {
       pendingDown = sg.down;
-      note = '<strong>Suggested down payment: ' + usd(sg.down) + '</strong> (you entered ' + usd(sg.enteredDown) + '). ' +
-        'Putting down ' + usd(sg.enteredDown - sg.down) + ' less keeps enough cash for closing costs and your ' + i.reserveMonths + '-month reserve, ' +
-        'and raises your comfortable price from ' + usdK(sg.enteredPrice) + ' to ' + usdK(sc.price) + '.' +
+      note = '<strong>Putting more down here shrinks your price. ' + usd(sg.down) + ' down gets you the most home:</strong> about ' + usdK(sc.price) +
+        (sg.enteredPrice >= 1000 ? ' instead of ' + usdK(sg.enteredPrice) + ' with your ' + usd(sg.enteredDown) + '.' : '. With your ' + usd(sg.enteredDown) + ', no realistic home fits your savings.') +
+        ' Paying less down keeps enough cash for closing costs and your ' + i.reserveMonths + '-month reserve.' +
         (sc.costs.pmiApplies ? ' That\'s ' + pct(sg.down / sc.price * 100, 1) + ' down, so it includes PMI of about ' + usd(sc.costs.pmi) + '/mo (' + pct(sc.costs.pmiRate * 100) + ' a year).' : '') +
         ' <button type="button" class="note-btn" data-act="apply">Use ' + usd(sg.down) + ' down</button>';
     } else if (applied) {

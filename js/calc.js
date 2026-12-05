@@ -147,6 +147,9 @@
     };
   }
 
+  // Cash-capped results where the down payment is at least this share of the price are not shown.
+  var DEGENERATE_DOWN_SHARE = 0.5;
+
   // Take-home model: what's left after living costs, debts, savings and a buffer goes to housing.
   function comfortable(i, bank) {
     var budget = i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer;
@@ -186,6 +189,13 @@
           if (cashNeededAt(mid) <= i.cashSavings) lo = mid; else hi = mid;
         }
         price = lo;
+        // A cash-capped home barely bigger than the down payment (e.g. a $54k home on a $2 loan) isn't a
+        // real answer: report it like the no-room case instead of showing it as a price.
+        if (i.down >= DEGENERATE_DOWN_SHARE * price) {
+          notes.push('At this down payment, the savings left for closing costs and the reserve only fit a home of about $' +
+            Math.round(price / 1000) + 'k, barely more than the down payment itself. That isn\'t a realistic mortgage, so no comfortable price is shown. Try a smaller down payment.');
+          price = 0;
+        }
       }
       limitedBy = 'cash for closing costs + reserve';
     }
@@ -216,6 +226,7 @@
 
   // Smallest down payment we'll suggest, as a share of price (conventional 97% LTV loans).
   var MIN_DOWN_RATE = 0.03;
+
 
   // Comfortable price if the buyer put `down` toward the purchase instead of what they entered.
   function comfortableWithDown(i, down) {

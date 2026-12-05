@@ -98,6 +98,24 @@ test('reserve uses the actual housing cost at the final price, not the full budg
   assert.equal(broke.notes.length, 1);
 });
 
+test('cash-capped home barely above the down payment is not shown as a price', () => {
+  const i = {
+    grossAnnual: 120000, debts: 400, down: 50000, rate: 0.07, years: 30, taxRate: 0.01, insRate: 0.006,
+    maintRate: 0.01, pmiRate: 0.005, hoa: 0, frontDti: 0.28, backDti: 0.36, takeHome: 7000, nonHousing: 3000,
+    savingsGoal: 500, buffer: 300, reserveMonths: 6, closingRate: 0.03, cashSavings: 80000
+  };
+  const ok = Afford.calculate(i).comfortable;
+  assert.ok(ok.price > 2 * i.down);
+  // Raise the down payment until the capped price falls under 2x the down payment: it must report 0 with a note.
+  const tight = Afford.calculate({ ...i, down: 52000 }).comfortable;
+  if (tight.price > 0) assert.ok(tight.price > 2 * 52000);
+  else assert.equal(tight.notes.length, 1);
+  for (let d = 50000; d <= 60000; d += 250) {
+    const c = Afford.calculate({ ...i, down: d }).comfortable;
+    assert.ok(c.price === 0 || c.price > 2 * d, 'down ' + d + ' gave ' + c.price);
+  }
+});
+
 test('zip maps to state', () => {
   assert.equal(Data.zipToState('60614'), 'IL');
   assert.equal(Data.zipToState('94105'), 'CA');
