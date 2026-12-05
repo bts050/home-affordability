@@ -82,6 +82,22 @@ test('comfortable never exceeds bank max; cash cap binds when savings are thin',
   near(thin.comfortable.cashNeeded, 70000, 1);
 });
 
+test('reserve uses the actual housing cost at the final price, not the full budget', () => {
+  const i = {
+    grossAnnual: 120000, debts: 400, down: 50000, rate: 0.07, years: 30, taxRate: 0.01, insRate: 0.006,
+    maintRate: 0.01, pmiRate: 0.005, hoa: 0, frontDti: 0.28, backDti: 0.36, takeHome: 7000, nonHousing: 3000,
+    savingsGoal: 500, buffer: 300, reserveMonths: 6, closingRate: 0.03, cashSavings: 90000
+  };
+  const c = Afford.calculate(i).comfortable;
+  near(c.reserve, 6 * (3000 + 400 + c.costs.total), 0.01);
+  assert.ok(c.costs.total < c.budget, 'capped price should cost less than the budget');
+  assert.ok(c.cashNeeded <= 90000 + 0.01);
+
+  const broke = Afford.calculate({ ...i, cashSavings: 55000 }).comfortable;
+  assert.equal(broke.price, 0);
+  assert.equal(broke.notes.length, 1);
+});
+
 test('zip maps to state', () => {
   assert.equal(Data.zipToState('60614'), 'IL');
   assert.equal(Data.zipToState('94105'), 'CA');

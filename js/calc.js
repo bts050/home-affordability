@@ -122,27 +122,37 @@
     var notes = [];
     var limitedBy = 'monthly budget';
 
-    // Cash check: down payment + closing costs + emergency reserve must all come out of savings.
-    var reserve = i.reserveMonths * (i.nonHousing + i.debts + Math.max(0, budget));
-    var cashCap = null;
-    if (i.cashSavings != null) {
-      cashCap = i.closingRate > 0 ? (i.cashSavings - i.down - reserve) / i.closingRate : Infinity;
-      if (cashCap < price) {
-        price = Math.max(0, cashCap);
-        limitedBy = 'cash for closing costs + reserve';
-      }
-      if (cashCap <= i.down) {
-        notes.push('Your down payment leaves too little savings for closing costs and an emergency reserve. Try a smaller down payment.');
-      }
-    }
-
     if (bank && price > bank.price) {
       price = bank.price;
       limitedBy = 'lender limit (bank max)';
     }
 
+    // Emergency reserve = N months of essential spending at the new home:
+    // living expenses + debt payments + the actual all-in housing cost at this price.
+    // (Savings goal and cushion are left out: you'd pause those in an emergency.)
+    var essentialOther = i.nonHousing + i.debts;
+    function reserveAt(p) { return i.reserveMonths * (essentialOther + monthlyCosts(p, params).total); }
+    function cashNeededAt(p) { return i.down + p * i.closingRate + reserveAt(p); }
+
+    // Cash check: down payment + closing costs + reserve must all come out of savings.
+    // Cash needed rises with price (with a jump where PMI starts), so bisect for the largest price that fits.
+    if (i.cashSavings != null && price > 0 && cashNeededAt(price) > i.cashSavings) {
+      if (cashNeededAt(Math.min(i.down, price)) > i.cashSavings) {
+        price = 0;
+        notes.push('Your down payment leaves too little savings for closing costs and an emergency reserve. Try a smaller down payment.');
+      } else {
+        var lo = Math.min(i.down, price), hi = price;
+        for (var k = 0; k < 60; k++) {
+          var mid = (lo + hi) / 2;
+          if (cashNeededAt(mid) <= i.cashSavings) lo = mid; else hi = mid;
+        }
+        price = lo;
+      }
+      limitedBy = 'cash for closing costs + reserve';
+    }
+
     if (budget <= 0) {
-      notes.push('After expenses, debts, savings and buffer, nothing is left for housing.');
+      notes.push('After expenses, debts, savings and cushion, nothing is left for housing.');
       limitedBy = 'monthly budget';
     }
 
@@ -150,10 +160,9 @@
       price: price,
       budget: Math.max(0, budget),
       limitedBy: limitedBy,
-      reserve: reserve,
+      reserve: reserveAt(price),
       closingCosts: price * i.closingRate,
-      cashNeeded: i.down + price * i.closingRate + reserve,
-      cashCap: cashCap,
+      cashNeeded: cashNeededAt(price),
       notes: notes,
       costs: monthlyCosts(price, params)
     };

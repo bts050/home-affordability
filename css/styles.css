@@ -97,3 +97,12 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 .assumptions a { color: var(--comfy); }
 
 .site-footer { max-width: 1100px; margin: 0 auto; padding: 8px 20px 32px; color: var(--muted); font-size: 0.8rem; }
+
+.intro { margin-top: 0; }
+.intro h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.intro ol { margin: 0 0 10px; padding-left: 20px; }
+.intro li { margin-bottom: 6px; }
+.intro .example { background: var(--comfy-soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+.intro .start { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.assume { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: #fdf6e7; border: 1px solid #f1dfb5; font-size: 0.88rem; }
+[hidden] { display: none !important; }

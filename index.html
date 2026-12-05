@@ -47,6 +47,12 @@
           <small>Car, student loans, minimum card payments, child support. Not rent.</small>
         </label>
 
+        <label class="field">
+          <span>Monthly spending, not counting housing <span class="opt">optional</span></span>
+          <span class="money"><input id="nonHousing" inputmode="decimal"></span>
+          <small>Food, utilities, transport, childcare, insurance, phone, subscriptions, fun. Not rent, not debt payments. Blank = we assume 50% of take-home.</small>
+        </label>
+
         <div class="row">
           <label class="field">
             <span>ZIP code</span>
@@ -93,10 +99,7 @@
         </fieldset>
 
         <fieldset>
-          <legend>Monthly spending (not housing)</legend>
-          <label class="field"><span>Living expenses</span>
-            <span class="money"><input id="nonHousing" inputmode="decimal"></span>
-            <small>Food, utilities, transport, childcare, phone, subscriptions, fun. Not debts, not rent.</small></label>
+          <legend>Savings and cushion</legend>
           <div class="row">
             <label class="field"><span>Savings goal</span>
               <span class="money"><input id="savingsGoal" inputmode="decimal"></span></label>
@@ -134,8 +137,8 @@
           <div class="row">
             <label class="field"><span>Closing costs</span>
               <span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
-            <label class="field"><span>Emergency reserve</span>
-              <span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="3"></span></label>
+            <label class="field"><span>Emergency reserve (months of essential spending)</span>
+              <span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
           </div>
         </fieldset>
 
@@ -152,6 +155,16 @@
     </form>
 
     <section class="results" aria-live="polite">
+      <div id="intro" class="panel intro">
+        <h2>Two numbers, side by side</h2>
+        <ol>
+          <li><strong>Bank max</strong> is what a lender would likely approve. It's based on your income <em>before</em> tax.</li>
+          <li><strong>Comfortable</strong> is what your <em>take-home</em> pay can carry after living expenses, debts, savings and a cushion, including maintenance lenders ignore.</li>
+        </ol>
+        <p class="example" id="example"></p>
+        <p class="start">Enter your household income to start. Nothing you type leaves your browser.</p>
+      </div>
+
       <div class="headline">
         <article class="card bank">
           <h2>Bank max</h2>
@@ -165,9 +178,11 @@
         </article>
       </div>
 
+      <p class="assume" id="assumeNote" hidden></p>
       <p class="gap" id="gapText"></p>
       <ul class="notes" id="notes"></ul>
 
+      <div id="details">
       <div class="panel detail">
         <h3>Where your take-home goes</h3>
         <table class="waterfall" id="waterfall"></table>
@@ -195,6 +210,7 @@
           <li>State income tax is a single flat approximation per state, not the real brackets.</li>
         </ul>
       </details>
+      </div>
     </section>
   </main>
 

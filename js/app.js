@@ -7,7 +7,7 @@
   // Defaults. Percent-of-take-home defaults are rough rules of thumb, shown to the user as placeholders.
   var DEF = {
     k401Pct: 5, health: 200, rate: 7.2, years: 30, maintPct: 1, pmiPct: 0.5, hoa: 0,
-    closingPct: 3, reserveMonths: 3, frontDti: 28, backDti: 36,
+    closingPct: 3, reserveMonths: 6, frontDti: 28, backDti: 36,
     nonHousingShare: 0.50, savingsShare: 0.10, bufferShare: 0.05
   };
 
@@ -31,8 +31,10 @@
   function usdK(n) { return money0.format(Math.round((n || 0) / 1000) * 1000); }
   function pct(n, d) { return (+n).toFixed(d == null ? 2 : d).replace(/\.?0+$/, '') + '%'; }
 
+  var SRC = null; // when set, inputs are read from this object instead of the form (used for the example)
+  function val(id) { return SRC ? (SRC[id] == null ? '' : String(SRC[id])) : $(id).value; }
   function num(id) {
-    var raw = $(id).value.replace(/[$,%\s]/g, '');
+    var raw = val(id).replace(/[$,%\s]/g, '');
     if (raw === '') return null;
     var n = parseFloat(raw);
     return isFinite(n) ? n : null;
@@ -40,10 +42,10 @@
   function pick(v, d) { return v == null ? d : v; }
 
   function resolveInputs() {
-    var st = stateSel.value;
+    var st = SRC ? (SRC.state || '') : stateSel.value;
     var incomeRaw = num('income') || 0;
-    var grossAnnual = $('incomePeriod').value === 'month' ? incomeRaw * 12 : incomeRaw;
-    var filing = $('filing').value;
+    var grossAnnual = val('incomePeriod') === 'month' ? incomeRaw * 12 : incomeRaw;
+    var filing = val('filing') || 'single';
 
     var stateTaxDefault = st ? D.STATE_INCOME_TAX_PCT[st] : US.income;
     var taxDefault = st ? D.PROPERTY_TAX_PCT[st] : US.tax;
@@ -61,6 +63,7 @@
     var dNon = takeHome * DEF.nonHousingShare, dSave = takeHome * DEF.savingsShare, dBuf = takeHome * DEF.bufferShare;
 
     // Show the live defaults as placeholders so the user sees exactly what's assumed.
+    if (!SRC) {
     $('takeHome').placeholder = grossAnnual ? Math.round(est.monthly).toLocaleString('en-US') + ' (estimated)' : '';
     $('stateTaxPct').placeholder = (+stateTaxDefault.toFixed(2)).toString();
     $('taxPct').placeholder = (+taxDefault.toFixed(2)).toString();
@@ -68,6 +71,7 @@
     $('nonHousing').placeholder = Math.round(dNon).toLocaleString('en-US');
     $('savingsGoal').placeholder = Math.round(dSave).toLocaleString('en-US');
     $('buffer').placeholder = Math.round(dBuf).toLocaleString('en-US');
+    }
 
     var i = {
       state: st, filing: filing, grossAnnual: grossAnnual,
@@ -78,7 +82,7 @@
       savingsGoal: pick(num('savingsGoal'), dSave),
       buffer: pick(num('buffer'), dBuf),
       rate: pick(num('rate'), DEF.rate) / 100,
-      years: parseInt($('years').value, 10),
+      years: parseInt(val('years') || '30', 10),
       taxRate: pick(num('taxPct'), taxDefault) / 100,
       insRate: pick(num('insPct'), insDefault) / 100,
       maintRate: pick(num('maintPct'), DEF.maintPct) / 100,
@@ -108,13 +112,29 @@
   var LIMIT = '<span class="tag limit">Limit (fixed)</span> ';
   function sub(label) { var r = [].slice.call(arguments); r.cls = 'subtotal'; return r; }
 
+  // Example for the empty state, computed with the same engine and defaults.
+  var EXAMPLE = { income: 100000, down: 40000, debts: 300, state: 'OH', filing: 'single', years: 30, incomePeriod: 'year' };
+  function exampleText() {
+    SRC = EXAMPLE;
+    try {
+      var r = A.calculate(resolveInputs());
+      return 'Example: a single buyer in Ohio earning $100,000 with $40,000 down and $300/mo of debts. ' +
+        'A lender would likely approve about <strong>' + usdK(r.bankMax.price) + '</strong>. ' +
+        'Their take-home pay comfortably carries about <strong>' + usdK(r.comfortable.price) + '</strong>.';
+    } finally { SRC = null; }
+  }
+
   function render() {
     var i = resolveInputs();
-    if (!i.grossAnnual) {
-      $('bankPrice').textContent = '—';
-      $('comfyPrice').textContent = '—';
-      $('gapText').textContent = 'Enter your income to see results.';
-      ['waterfall', 'costs', 'cash', 'notes', 'assumptions'].forEach(function (id) { $(id).innerHTML = ''; });
+    var empty = !i.grossAnnual;
+    $('intro').hidden = !empty;
+    document.querySelector('.headline').hidden = empty;
+    $('details').hidden = empty;
+    $('gapText').hidden = empty;
+    if (empty) {
+      $('assumeNote').hidden = true;
+      $('notes').innerHTML = '';
+      $('example').innerHTML = exampleText();
       return;
     }
 
@@ -129,6 +149,16 @@
     $('gapText').textContent = gap > 1000
       ? 'A lender may approve about ' + usdK(gap) + ' more than your budget comfortably carries.'
       : 'Your comfortable price is at or near what a lender would approve.';
+
+    var du = i.defaultsUsed, assumed = [];
+    if (du.nonHousing) assumed.push('living expenses of ' + usd(i.nonHousing) + '/mo (50% of take-home)');
+    if (du.savingsGoal) assumed.push('savings of ' + usd(i.savingsGoal) + '/mo (10%)');
+    if (du.buffer) assumed.push('a cushion of ' + usd(i.buffer) + '/mo (5%)');
+    $('assumeNote').hidden = !assumed.length;
+    $('assumeNote').innerHTML = assumed.length
+      ? '<strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
+        (du.nonHousing ? 'Enter your real monthly spending for a number you can rely on.' : 'Change these in Refine.')
+      : '';
 
     $('notes').innerHTML = c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
@@ -160,7 +190,7 @@
     var cashRows = [
       ['Down payment', usd(i.down)],
       ['Closing costs (' + pct(i.closingRate * 100) + ')', usd(c.closingCosts)],
-      ['Emergency reserve (' + i.reserveMonths + ' mo)', usd(c.reserve)],
+      ['Emergency reserve (' + i.reserveMonths + ' mo of essential spending)', usd(c.reserve)],
       total('Cash needed', usd(c.cashNeeded))
     ];
     if (i.cashSavings != null) cashRows.push(['Your savings', usd(i.cashSavings)]);
@@ -174,7 +204,8 @@
       'Location: ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20%.',
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
-      'Default spending split if you leave Refine blank: living expenses 50%, savings 10%, cushion 5% of take-home pay.',
+      'Default spending split for blank fields: living expenses 50%, savings 10%, cushion 5% of take-home pay.',
+      'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the comfortable price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings goal and cushion are left out because you\'d pause them in an emergency.',
       'Bank max uses ' + pct(i.frontDti * 100, 0) + ' housing and ' + pct(i.backDti * 100, 0) + ' total-debt ratios of gross income. Real approvals vary by loan type and credit.'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
   }
