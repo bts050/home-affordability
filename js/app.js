@@ -103,17 +103,6 @@
     return i;
   }
 
-  function rows(list) {
-    return list.map(function (r) {
-      var cls = r.cls ? ' class="' + r.cls + '"' : '';
-      return '<tr' + cls + '><th scope="row">' + r[0] + '</th>' + r.slice(1).map(function (c) {
-        return '<td>' + c + '</td>';
-      }).join('') + '</tr>';
-    }).join('');
-  }
-  function total(label) { var r = [].slice.call(arguments); r.cls = 'total'; return r; }
-  var LIMIT = '<span class="tag limit">Limit (fixed)</span> ';
-  function sub(label) { var r = [].slice.call(arguments); r.cls = 'subtotal'; return r; }
 
   // Example for the empty state, computed with the same engine and defaults.
   var EXAMPLE = { income: 100000, down: 40000, debts: 300, state: 'OH', filing: 'single', years: 30, incomePeriod: 'year' };
@@ -145,7 +134,6 @@
     var r = A.calculate(i), b = r.bankMax, sg = r.suggestion;
     // With a suggestion, the comfortable column shows the suggested down payment's result.
     var c = sg ? sg.result : r.comfortable;
-    var downUsed = sg ? sg.down : i.down;
 
     $('bankPrice').textContent = usdK(b.price);
     $('comfyPrice').textContent = usdK(c.price);
@@ -166,23 +154,13 @@
       ? 'A lender may approve about ' + usdK(gap) + ' more than your budget comfortably carries.'
       : 'Your comfortable price is at or near what a lender would approve.';
 
-    // What-ifs: payment jump from current rent, and comfortable price if rates move a point.
-    var lines = [];
+    // Payment jump from current rent (the cost card also marks rent on the chart).
     var rent = num('rent');
-    if (rent != null && rent > 0) {
-      var bankReal = b.costs.total + b.price * i.maintRate / 12;
-      var jump = function (x) { var dlt = x - rent; return (dlt >= 0 ? '+' : '−') + usd(Math.abs(dlt)) + '/mo'; };
-      lines.push('<strong>Compared with your ' + usd(rent) + ' rent:</strong> the comfortable home costs ' + usd(c.costs.total) +
-        '/mo all-in (' + jump(c.costs.total) + '). The bank max home costs ' + usd(bankReal) + '/mo with maintenance (' + jump(bankReal) + ').' +
-        (c.costs.total > rent ? ' Try setting aside the ' + usd(c.costs.total - rent) + ' difference each month for a few months before you buy.' : ''));
+    var lines = [];
+    if (rent != null && rent > 0 && c.costs.total > rent) {
+      lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the comfortable home costs ' + usd(c.costs.total - rent) +
+        ' more a month. Try setting that difference aside for a few months before you buy.');
     }
-    var priceAtRate = function (rate) {
-      var rr = A.calculate(Object.assign({}, i, { rate: rate }));
-      return rr.suggestion ? rr.suggestion.result.price : rr.comfortable.price;
-    };
-    var lower = Math.max(0, i.rate - 0.01), higher = i.rate + 0.01;
-    lines.push('<strong>If rates move a point:</strong> comfortable price about ' + usdK(priceAtRate(lower)) + ' at ' + pct(lower * 100) +
-      ', ' + usdK(c.price) + ' at ' + pct(i.rate * 100) + ' (today), ' + usdK(priceAtRate(higher)) + ' at ' + pct(higher * 100) + '.');
     $('whatIf').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
 
     var du = i.defaultsUsed, assumed = [];
@@ -192,44 +170,12 @@
     $('assumeNote').hidden = !assumed.length;
     $('assumeNote').innerHTML = assumed.length
       ? '<strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
-        (du.nonHousing ? 'Enter your real monthly spending for a number you can rely on.' : 'Change these in Refine.')
+        (du.nonHousing ? 'Enter your real monthly spending in the Spending tab for a number you can rely on.' : 'Change these in the Spending tab.')
       : '';
 
     $('notes').innerHTML = c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
-    var d = function (flag) { return flag ? ' <span class="tag">default</span>' : ''; };
-    $('waterfall').innerHTML = rows([
-      ['Take-home pay' + (i.takeHomeEstimated ? ' <span class="tag">estimated</span>' : ''), usd(i.takeHome)],
-      ['Living expenses' + d(i.defaultsUsed.nonHousing), '−' + usd(i.nonHousing)],
-      ['Debt payments', '−' + usd(i.debts)],
-      ['Savings beyond 401(k)' + d(i.defaultsUsed.savingsGoal), '−' + usd(i.savingsGoal)],
-      ['Cushion' + d(i.defaultsUsed.buffer), '−' + usd(i.buffer)],
-      total('Housing budget', usd(c.budget))
-    ]);
-
-    var bc = b.costs, cc = c.costs;
-    var bankMaint = b.price * i.maintRate / 12;
-    $('costs').innerHTML = '<thead><tr><th></th><th>Bank max</th><th>Comfortable</th></tr></thead><tbody>' + rows([
-      ['Home price', usdK(b.price), usdK(c.price)],
-      ['Loan', usd(bc.loan), usd(cc.loan)],
-      ['Principal &amp; interest', usd(bc.principalInterest), usd(cc.principalInterest)],
-      ['Property tax', usd(bc.propertyTax), usd(cc.propertyTax)],
-      ['Insurance', usd(bc.insurance), usd(cc.insurance)],
-      ['PMI', usd(bc.pmi), usd(cc.pmi)],
-      ['HOA', usd(bc.hoa), usd(cc.hoa)],
-      sub('Lender payment', LIMIT + usd(bc.total), usd(cc.total - cc.maintenance)),
-      ['Maintenance', usd(bankMaint) + ' <span class="tag">not counted by lender</span>', usd(cc.maintenance)],
-      total('Real cost with maintenance', usd(bc.total + bankMaint), LIMIT + usd(cc.total))
-    ]) + '</tbody>';
-
-    var cashRows = [
-      ['Down payment' + (sg ? ' <span class="tag limit">suggested</span>' : ''), usd(downUsed)],
-      ['Closing costs (' + pct(i.closingRate * 100) + ')', usd(c.closingCosts)],
-      ['Emergency reserve (' + i.reserveMonths + ' mo of essential spending)', usd(c.reserve)],
-      total('Cash needed', usd(c.cashNeeded))
-    ];
-    if (i.cashSavings != null) cashRows.push(['Your savings', usd(i.cashSavings)]);
-    $('cash').innerHTML = rows(cashRows);
+    window.Charts.update({ i: i, r: r, b: b, c: c, rent: rent, calculate: A.calculate });
 
     var e = i.estimate.parts;
     $('assumptions').innerHTML = [
@@ -238,7 +184,7 @@
         : 'Take-home pay entered by you.',
       'Location: ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
-        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Refine.'
+        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in the Loan tab.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
       'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
@@ -253,11 +199,23 @@
     if (st) stateSel.value = st;
   });
 
-  $('refineToggle').addEventListener('click', function () {
-    var open = this.getAttribute('aria-expanded') === 'true';
-    this.setAttribute('aria-expanded', String(!open));
-    $('refine').hidden = open;
-    this.textContent = open ? 'Refine with your real numbers' : 'Hide details';
+  // Input tabs (Basics / Spending / Loan / Cash & rules).
+  var tabs = [].slice.call(document.querySelectorAll('.input-tabs [role="tab"]'));
+  function selectTab(t, focus) {
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      $(x.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) t.focus();
+  }
+  tabs.forEach(function (t, k) {
+    t.addEventListener('click', function () { selectTab(t); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); selectTab(tabs[(k + d + tabs.length) % tabs.length], true); }
+    });
   });
 
   $('calc').addEventListener('input', render);

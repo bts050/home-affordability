@@ -21,7 +21,8 @@ Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclai
 | `css/styles.css` | Styling |
 | `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
 | `js/calc.js` | The math. Pure functions, no DOM. |
-| `js/app.js` | Reads the form, fills defaults, renders results |
+| `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |
+| `js/charts.js` | The four result cards: SVG charts (stacked bars, two waterfalls, bank-vs-comfortable by rate) and their table views |
 | `tests/calc.test.js` | Unit checks for the math |
 
 ## Tests

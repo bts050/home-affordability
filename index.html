@@ -15,165 +15,122 @@
 
   <main class="layout">
     <form id="calc" class="panel inputs" autocomplete="off" novalidate>
-      <fieldset>
-        <legend>The basics</legend>
-
-        <label class="field">
-          <span>Household income before tax</span>
-          <span class="combo">
-            <span class="money"><input id="income" inputmode="decimal" placeholder="e.g. 100,000" aria-describedby="incomeHelp"></span>
-            <select id="incomePeriod" aria-label="Income period">
-              <option value="year">per year</option>
-              <option value="month">per month</option>
-            </select>
-          </span>
-          <small id="incomeHelp">Everyone on the loan, combined.</small>
-        </label>
-
-        <label class="field">
-          <span>Down payment</span>
-          <span class="money"><input id="down" inputmode="decimal" placeholder="0"></span>
-        </label>
-
-        <label class="field">
-          <span>Total savings you could use <span class="opt">optional</span></span>
-          <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
-          <small>Including the down payment. We check that closing costs and an emergency reserve still fit.</small>
-        </label>
-
-        <label class="field">
-          <span>Monthly debt payments</span>
-          <span class="money"><input id="debts" inputmode="decimal" placeholder="0"></span>
-          <small>Car, student loans, minimum card payments, child support. Not rent.</small>
-        </label>
-
-        <label class="field">
-          <span>Monthly spending, not counting housing <span class="opt">optional</span></span>
-          <span class="money"><input id="nonHousing" inputmode="decimal"></span>
-          <small>Food, utilities, transport, childcare, insurance, phone, subscriptions, fun. Not rent, not debt payments. Blank = we assume 50% of take-home.</small>
-        </label>
-
-        <div class="row">
+      <div class="input-tabs" role="tablist" aria-label="Inputs">
+          <button type="button" role="tab" id="tab-basics" aria-controls="pane-basics" aria-selected="true" tabindex="0">Basics</button>
+          <button type="button" role="tab" id="tab-spending" aria-controls="pane-spending" aria-selected="false" tabindex="-1">Spending</button>
+          <button type="button" role="tab" id="tab-loan" aria-controls="pane-loan" aria-selected="false" tabindex="-1">Loan</button>
+          <button type="button" role="tab" id="tab-cash" aria-controls="pane-cash" aria-selected="false" tabindex="-1">Cash &amp; rules</button>
+      </div>
+        <div class="tabpane" role="tabpanel" id="pane-basics" aria-labelledby="tab-basics">
           <label class="field">
-            <span>ZIP code</span>
-            <input id="zip" inputmode="numeric" maxlength="5" placeholder="Optional">
+            <span>Household income before tax</span>
+            <span class="combo">
+              <span class="money"><input id="income" inputmode="decimal" placeholder="e.g. 100,000" aria-describedby="incomeHelp"></span>
+              <select id="incomePeriod" aria-label="Income period">
+                <option value="year">per year</option>
+                <option value="month">per month</option>
+              </select>
+            </span>
+            <small id="incomeHelp">Everyone on the loan, combined.</small>
           </label>
           <label class="field">
-            <span>State</span>
-            <select id="state"></select>
+            <span>Down payment</span>
+            <span class="money"><input id="down" inputmode="decimal" placeholder="0"></span>
+          </label>
+          <label class="field">
+            <span>Total savings you could use <span class="opt">optional</span></span>
+            <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
+            <small>Including the down payment. We check that closing costs and an emergency reserve still fit.</small>
+          </label>
+          <label class="field">
+            <span>Monthly debt payments</span>
+            <span class="money"><input id="debts" inputmode="decimal" placeholder="0"></span>
+            <small>Car, student loans, minimum card payments, child support. Not rent.</small>
+          </label>
+          <label class="field">
+            <span>Monthly spending, not counting housing <span class="opt">optional</span></span>
+            <span class="money"><input id="nonHousing" inputmode="decimal" placeholder=""></span>
+            <small>Food, utilities, transport, childcare, phone, fun. Not rent or debts. Blank = 50% of take-home.</small>
+          </label>
+          <div class="row">
+            <label class="field"><span>ZIP code</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="Optional"></label>
+            <label class="field"><span>State</span><select id="state"></select></label>
+          </div>
+        </div>
+        <div class="tabpane" role="tabpanel" id="pane-spending" aria-labelledby="tab-spending" hidden>
+          <label class="field">
+            <span>Monthly take-home pay <span class="opt">optional</span></span>
+            <span class="money"><input id="takeHome" inputmode="decimal" placeholder=""></span>
+            <small>Leave blank and we'll estimate it from your income.</small>
+          </label>
+          <label class="field">
+            <span>Tax filing status</span>
+            <select id="filing">
+              <option value="single">Single</option>
+              <option value="mfj">Married filing jointly</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="field"><span>401(k) contribution</span><span class="pct"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
+            <label class="field"><span>Health insurance / mo</span><span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
+          </div>
+          <label class="field"><span>State + local income tax (flat, approximate)</span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
+          <div class="row">
+            <label class="field"><span>Savings beyond your 401(k)</span><span class="money"><input id="savingsGoal" inputmode="decimal"></span></label>
+            <label class="field"><span>Cushion</span><span class="money"><input id="buffer" inputmode="decimal"></span></label>
+          </div>
+          <p class="hint">Your 401(k) is already taken out of take-home pay. Savings here is extra: IRA, brokerage, college, a car fund.</p>
+          <label class="field">
+            <span>What you pay now for rent <span class="opt">optional</span></span>
+            <span class="money"><input id="rent" inputmode="decimal" placeholder=""></span>
+            <small>Used only to compare with your monthly cost.</small>
           </label>
         </div>
-
-        <label class="field">
-          <span>Tax filing status</span>
-          <select id="filing">
-            <option value="single">Single</option>
-            <option value="mfj">Married filing jointly</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>What you pay now for rent <span class="opt">optional</span></span>
-          <span class="money"><input id="rent" inputmode="decimal"></span>
-          <small>Monthly rent or current housing payment. Used only to show how much your monthly cost would change.</small>
-        </label>
-
-        <label class="field">
-          <span>Credit score</span>
-          <select id="score">
-            <option value="760+">760 or higher</option>
-            <option value="740-759">740–759</option>
-            <option value="720-739" selected>720–739 (typical, default)</option>
-            <option value="700-719">700–719</option>
-            <option value="680-699">680–699</option>
-            <option value="660-679">660–679</option>
-            <option value="640-659">640–659</option>
-            <option value="620-639">620–639</option>
-          </select>
-          <small>Sets mortgage insurance (PMI) when you put less than 20% down. A rough range is fine.</small>
-        </label>
-
-        <label class="field">
-          <span>Monthly take-home pay <span class="opt">optional</span></span>
-          <span class="money"><input id="takeHome" inputmode="decimal"></span>
-          <small id="takeHomeHelp">Leave blank and we'll estimate it from your income.</small>
-        </label>
-      </fieldset>
-
-      <button type="button" id="refineToggle" class="refine-toggle" aria-expanded="false" aria-controls="refine">
-        Refine with your real numbers
-      </button>
-
-      <div id="refine" hidden>
-        <p class="hint">Blank fields use the default shown in grey.</p>
-
-        <fieldset>
-          <legend>Take-home estimate</legend>
+        <div class="tabpane" role="tabpanel" id="pane-loan" aria-labelledby="tab-loan" hidden>
+          <label class="field">
+            <span>Credit score</span>
+            <select id="score">
+              <option value="760+">760 or higher</option>
+              <option value="740-759">740–759</option>
+              <option value="720-739" selected>720–739 (typical, default)</option>
+              <option value="700-719">700–719</option>
+              <option value="680-699">680–699</option>
+              <option value="660-679">660–679</option>
+              <option value="640-659">640–659</option>
+              <option value="620-639">620–639</option>
+            </select>
+            <small>Sets mortgage insurance (PMI) when you put less than 20% down.</small>
+          </label>
           <div class="row">
-            <label class="field"><span>401(k) contribution</span>
-              <span class="pct"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
-            <label class="field"><span>Health insurance / mo</span>
-              <span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
-          </div>
-          <label class="field"><span>State + local income tax (flat, approximate)</span>
-            <span class="pct"><input id="stateTaxPct" inputmode="decimal"></span></label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Savings and cushion</legend>
-          <div class="row">
-            <label class="field"><span>Savings beyond your 401(k)</span>
-              <span class="money"><input id="savingsGoal" inputmode="decimal"></span></label>
-            <label class="field"><span>Cushion</span>
-              <span class="money"><input id="buffer" inputmode="decimal"></span></label>
-          </div>
-          <p class="hint">Your 401(k) contribution is already taken out of take-home pay. This is extra: IRA, brokerage, college, a car fund.</p>
-        </fieldset>
-
-        <fieldset>
-          <legend>Loan and home costs</legend>
-          <div class="row">
-            <label class="field"><span>Interest rate</span>
-              <span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
-            <label class="field"><span>Term</span>
-              <select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
+            <label class="field"><span>Interest rate</span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
+            <label class="field"><span>Term</span><select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
           </div>
           <div class="row">
-            <label class="field"><span>Property tax / yr</span>
-              <span class="pct"><input id="taxPct" inputmode="decimal"></span></label>
-            <label class="field"><span>Insurance / yr</span>
-              <span class="pct"><input id="insPct" inputmode="decimal"></span></label>
+            <label class="field"><span>Property tax / yr</span><span class="pct"><input id="taxPct" inputmode="decimal" placeholder=""></span></label>
+            <label class="field"><span>Insurance / yr</span><span class="pct"><input id="insPct" inputmode="decimal" placeholder=""></span></label>
           </div>
           <div class="row">
-            <label class="field"><span>Maintenance / yr</span>
-              <span class="pct"><input id="maintPct" inputmode="decimal" placeholder="1"></span></label>
-            <label class="field"><span>PMI / yr (under 20% down)</span>
-              <span class="pct"><input id="pmiPct" inputmode="decimal" placeholder="by down %"></span></label>
+            <label class="field"><span>Maintenance / yr</span><span class="pct"><input id="maintPct" inputmode="decimal" placeholder="1"></span></label>
+            <label class="field"><span>PMI / yr</span><span class="pct"><input id="pmiPct" inputmode="decimal" placeholder="by down %"></span></label>
           </div>
-          <label class="field"><span>HOA dues / mo</span>
-            <span class="money"><input id="hoa" inputmode="decimal" placeholder="0"></span></label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Cash check</legend>
+          <label class="field">
+            <span>HOA dues / mo</span>
+            <span class="money"><input id="hoa" inputmode="decimal" placeholder="0"></span>
+          </label>
+        </div>
+        <div class="tabpane" role="tabpanel" id="pane-cash" aria-labelledby="tab-cash" hidden>
           <div class="row">
-            <label class="field"><span>Closing costs</span>
-              <span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
-            <label class="field"><span>Emergency reserve (months of essential spending)</span>
-              <span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
+            <label class="field"><span>Closing costs</span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
+            <label class="field"><span>Emergency reserve</span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
           </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Lender ratios (bank max)</legend>
+          <p class="hint">Reserve = months of essential spending: living expenses, debts and housing.</p>
+          <p class="group-label">Lender ratios (bank max)</p>
           <div class="row">
-            <label class="field"><span>Housing / gross income</span>
-              <span class="pct"><input id="frontDti" inputmode="decimal" placeholder="28"></span></label>
-            <label class="field"><span>All debts / gross income</span>
-              <span class="pct"><input id="backDti" inputmode="decimal" placeholder="36"></span></label>
+            <label class="field"><span>Housing / gross income</span><span class="pct"><input id="frontDti" inputmode="decimal" placeholder="28"></span></label>
+            <label class="field"><span>All debts / gross income</span><span class="pct"><input id="backDti" inputmode="decimal" placeholder="36"></span></label>
           </div>
-        </fieldset>
-      </div>
+        </div>
+      <p class="hint tab-hint">Blank fields use the default shown in grey.</p>
     </form>
 
     <section class="results" aria-live="polite">
@@ -187,45 +144,74 @@
         <p class="start">Enter your household income to start. Nothing you type leaves your browser.</p>
       </div>
 
-      <div class="headline">
-        <article class="card bank">
-          <h2>Bank max</h2>
-          <p class="price" id="bankPrice">—</p>
-          <p class="sub" id="bankSub">What a lender would likely approve (28/36 rule).</p>
-        </article>
-        <article class="card comfy">
-          <h2>Comfortable</h2>
-          <p class="price" id="comfyPrice">—</p>
-          <p class="sub" id="comfySub">What your take-home pay can carry with room to live and save.</p>
-        </article>
+      <div class="pin">
+        <div class="headline">
+          <article class="card bank">
+            <h2>Bank max</h2>
+            <p class="price" id="bankPrice">—</p>
+            <p class="sub" id="bankSub"></p>
+          </article>
+          <article class="card comfy">
+            <h2>Comfortable</h2>
+            <p class="price" id="comfyPrice">—</p>
+            <p class="sub" id="comfySub"></p>
+          </article>
+        </div>
+        <p class="gap" id="gapText"></p>
       </div>
 
       <p class="suggest" id="suggestNote" hidden></p>
       <p class="assume" id="assumeNote" hidden></p>
-      <p class="gap" id="gapText"></p>
       <ul class="whatif" id="whatIf"></ul>
       <ul class="notes" id="notes"></ul>
 
       <div id="details">
-      <div class="panel detail">
-        <h3>Where your take-home goes</h3>
-        <table class="waterfall" id="waterfall"></table>
-      </div>
+        <div class="grid">
+        <section class="panel result-card" data-card="cost" data-view="chart">
+          <div class="card-head">
+            <h3>Monthly cost of each home</h3>
+            <div class="view-toggle" role="group" aria-label="Monthly cost of each home: view as">
+              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
+              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="budget" data-view="chart">
+          <div class="card-head">
+            <h3>Where your take-home goes</h3>
+            <div class="view-toggle" role="group" aria-label="Where your take-home goes: view as">
+              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
+              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="cash" data-view="chart">
+          <div class="card-head">
+            <h3>Cash to close</h3>
+            <div class="view-toggle" role="group" aria-label="Cash to close: view as">
+              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
+              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="rate" data-view="chart">
+          <div class="card-head">
+            <h3>Price at different rates</h3>
+            <div class="view-toggle" role="group" aria-label="Price at different rates: view as">
+              <button type="button" data-view-btn="chart" aria-pressed="true">Chart</button>
+              <button type="button" data-view-btn="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        </div>
 
-      <div class="panel detail">
-        <h3>Monthly cost of each home</h3>
-        <table class="costs" id="costs"></table>
-        <p class="fine">The bank only limits the loan payment. Your comfortable budget limits everything you spend on the house. Neither limit moves when you add costs like HOA, taxes or insurance; the price you can afford drops instead.</p>
-      </div>
-
-      <div class="panel detail">
-        <h3>Cash to close (comfortable price)</h3>
-        <table class="costs" id="cash"></table>
-      </div>
-
-      <details class="panel detail assumptions">
-        <summary>Assumptions and sources</summary>
-        <ul id="assumptions"></ul>
+        <details class="panel assumptions">
+          <summary>Assumptions and sources</summary>
+          <ul id="assumptions"></ul>
         <ul class="sources">
           <li>Federal tax: 2026 brackets and standard deduction, <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener">IRS</a>. Social Security wage base $184,500, <a href="https://www.ssa.gov/OACT/COLA/cbbdet.html" target="_blank" rel="noopener">SSA</a>.</li>
           <li>Property tax: state average effective rates, NAHB analysis of Census 2024 ACS. Your county can differ a lot.</li>
@@ -234,7 +220,7 @@
           <li>Default rate: Freddie Mac weekly survey, 30-year fixed averaged 7.21% on Dec 3, 2026.</li>
           <li>State income tax is a single flat approximation per state, not the real brackets.</li>
         </ul>
-      </details>
+        </details>
       </div>
     </section>
   </main>
@@ -245,6 +231,7 @@
 
   <script src="js/data.js"></script>
   <script src="js/calc.js"></script>
+  <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
