@@ -143,3 +143,31 @@ test('no suggestion without savings, or when cash is plentiful (never suggests p
   assert.equal(Afford.calculate(i).suggestion, null);
   assert.equal(Afford.calculate({ ...i, cashSavings: 500000 }).suggestion, null);
 });
+
+const TIERS = [[0.15, 0.0023], [0.10, 0.0046], [0.05, 0.0066], [0.03, 0.0087]];
+
+test('tiered PMI: rate follows the down payment share', () => {
+  const p = { ...base, down: 30000, pmiTiers: TIERS };
+  assert.equal(Afford.pmiRateAt(150000, p), 0);       // 20% down
+  assert.equal(Afford.pmiRateAt(160000, p), 0.0023);  // 18.75%
+  assert.equal(Afford.pmiRateAt(250000, p), 0.0046);  // 12%
+  assert.equal(Afford.pmiRateAt(400000, p), 0.0066);  // 7.5%
+  assert.equal(Afford.pmiRateAt(800000, p), 0.0087);  // 3.75%
+  assert.equal(Afford.pmiRateAt(2000000, p), 0.0087); // 1.5%: lowest tier covers it
+});
+
+test('tiered PMI: price never decreases with budget, never overspends, and hits budget exactly inside a band', () => {
+  for (const down of [0, 10000, 40000, 90000]) {
+    const p = { ...base, down, pmiTiers: TIERS };
+    let prev = 0;
+    for (let b = 0; b <= 9000; b += 20) {
+      const price = Afford.solvePrice(b, p);
+      assert.ok(price >= prev - 1e-6, `price fell at budget ${b}, down ${down}`);
+      const cost = Afford.monthlyCosts(price, p).total;
+      assert.ok(cost <= b + 0.01 || price === 0, `overspent at ${b}, down ${down}`);
+      prev = price;
+    }
+  }
+  const p = { ...base, down: 40000, pmiTiers: TIERS };
+  near(Afford.monthlyCosts(Afford.solvePrice(3000, p), p).total, 3000);
+});

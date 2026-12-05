@@ -59,6 +59,13 @@
     WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'
   };
 
+  // Borrower-paid monthly PMI, annual rate as a share of the loan, by down payment share of price.
+  // [minimum down share, annual rate]. Below 20% down only. Credit score 720-739 row of Arch Mortgage
+  // Insurance's rate card (checked 2026-11-17), as reported by The Mortgage Reports, "PMI Rates by Credit
+  // Score and Down Payment" (2026-11-24), https://themortgagereports.com/137624/pmi-rates-by-credit-score
+  // ESTIMATE: one insurer, one credit tier, not a quote. Lower scores pay more. TODO(verify) before launch.
+  var PMI_TIERS = [[0.15, 0.0023], [0.10, 0.0046], [0.05, 0.0066], [0.03, 0.0087]];
+
   // 2026 federal income tax. Source: IRS, "IRS releases tax inflation adjustments for tax year 2026"
   // (Rev. Proc. 2025-32), https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill
   // Retrieved 2026-12-05. Bracket = [income over, rate].
@@ -113,6 +120,7 @@
     STATE_NAMES: STATE_NAMES,
     FEDERAL_2026: FEDERAL_2026,
     PAYROLL_2026: PAYROLL_2026,
+    PMI_TIERS: PMI_TIERS,
     zipToState: zipToState,
     insurancePct: function (st) { return INSURANCE_ANNUAL_AT_400K[st] / 400000 * 100; }
   };

@@ -6,7 +6,7 @@
 
   // Defaults. Percent-of-take-home defaults are rough rules of thumb, shown to the user as placeholders.
   var DEF = {
-    k401Pct: 5, health: 200, rate: 7.2, years: 30, maintPct: 1, pmiPct: 0.5, hoa: 0,
+    k401Pct: 5, health: 200, rate: 7.2, years: 30, maintPct: 1, hoa: 0,
     closingPct: 3, reserveMonths: 6, frontDti: 28, backDti: 36,
     nonHousingShare: 0.50, savingsShare: 0.10, bufferShare: 0.05
   };
@@ -86,7 +86,9 @@
       taxRate: pick(num('taxPct'), taxDefault) / 100,
       insRate: pick(num('insPct'), insDefault) / 100,
       maintRate: pick(num('maintPct'), DEF.maintPct) / 100,
-      pmiRate: pick(num('pmiPct'), DEF.pmiPct) / 100,
+      // PMI: tiered by down payment share unless the user typed a flat rate.
+      pmiRate: pick(num('pmiPct'), 0) / 100,
+      pmiTiers: num('pmiPct') == null ? D.PMI_TIERS : null,
       hoa: pick(num('hoa'), DEF.hoa),
       cashSavings: num('cashSavings'),
       closingRate: pick(num('closingPct'), DEF.closingPct) / 100,
@@ -154,7 +156,7 @@
       $('suggestNote').innerHTML = '<strong>Suggested down payment: ' + usd(sg.down) + '</strong> (you entered ' + usd(sg.enteredDown) + '). ' +
         'Putting down ' + usd(sg.enteredDown - sg.down) + ' less keeps enough cash for closing costs and your ' + i.reserveMonths + '-month reserve, ' +
         'and raises your comfortable price from ' + usdK(sg.enteredPrice) + ' to ' + usdK(c.price) + '.' +
-        (c.costs.pmiApplies ? ' That\'s under 20% down, so it includes PMI of about ' + usd(c.costs.pmi) + '/mo.' : '');
+        (c.costs.pmiApplies ? ' That\'s ' + pct(sg.down / c.price * 100, 1) + ' down, so it includes PMI of about ' + usd(c.costs.pmi) + '/mo (' + pct(c.costs.pmiRate * 100) + ' a year).' : '');
     }
 
     var gap = b.price - c.price;
@@ -214,7 +216,9 @@
         ? 'Take-home estimated (approximate): ' + usd(e.gross / 12) + ' gross − ' + usd(e.k401 / 12) + ' 401(k) − ' + usd(e.health / 12) + ' health − ' + usd(e.federal / 12) + ' federal − ' + usd((e.socialSecurity + e.medicare) / 12) + ' FICA − ' + usd(e.state / 12) + ' state/local, per month. Uses the standard deduction and ignores credits.'
         : 'Take-home pay entered by you.',
       'Location: ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
-      'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20%.',
+      'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
+        ? 'by down payment: 15–20% down 0.23%, 10–15% 0.46%, 5–10% 0.66%, under 5% 0.87% of the loan per year (one insurer\'s rates for a 720–739 credit score; lower scores pay more).'
+        : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
       'Default spending split for blank fields: living expenses 50%, savings 10%, cushion 5% of take-home pay.',
       'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the comfortable price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings goal and cushion are left out because you\'d pause them in an emergency.',

@@ -14,11 +14,41 @@
     return r / (1 - Math.pow(1 + r, -n));
   }
 
+  // PMI rate bands by down-payment share of price: [{ a: min share, b: max share (exclusive), rate }].
+  // Either tiered (p.pmiTiers: [[minShare, rate], ...] for shares below the threshold) or one flat rate.
+  function pmiBands(p) {
+    var t = p.pmiThreshold || 0;
+    var bands = [{ a: t, b: Infinity, rate: 0 }];
+    if (t <= 0) { bands[0].a = 0; return bands; }
+    if (p.pmiTiers && p.pmiTiers.length) {
+      var tiers = p.pmiTiers.slice().sort(function (x, y) { return y[0] - x[0]; });
+      var upper = t;
+      tiers.forEach(function (tier, idx) {
+        var lower = idx === tiers.length - 1 ? 0 : tier[0]; // lowest tier also covers anything below it
+        bands.push({ a: lower, b: upper, rate: tier[1] });
+        upper = lower;
+      });
+    } else if (p.pmiRate > 0) {
+      bands.push({ a: 0, b: t, rate: p.pmiRate });
+    } else {
+      bands[0].a = 0;
+    }
+    return bands;
+  }
+
+  function pmiRateAt(price, p) {
+    if (price <= p.down) return 0;
+    var share = p.down / price, bands = pmiBands(p);
+    for (var k = 0; k < bands.length; k++) if (share >= bands[k].a && share < bands[k].b) return bands[k].rate;
+    return 0;
+  }
+
   // Monthly cost breakdown of owning a home at a given price.
-  // p: { down, rate, years, taxRate, insRate, maintRate, pmiRate, hoa, pmiThreshold }
+  // p: { down, rate, years, taxRate, insRate, maintRate, pmiRate | pmiTiers, hoa, pmiThreshold }
   function monthlyCosts(price, p) {
     var loan = Math.max(0, price - p.down);
-    var pmiApplies = loan > 0 && p.down < (p.pmiThreshold) * price;
+    var pmiRate = loan > 0 ? pmiRateAt(price, p) : 0;
+    var pmiApplies = pmiRate > 0;
     var c = {
       price: price,
       loan: loan,
@@ -26,7 +56,8 @@
       propertyTax: price * p.taxRate / 12,
       insurance: price * p.insRate / 12,
       maintenance: price * p.maintRate / 12,
-      pmi: pmiApplies ? loan * p.pmiRate / 12 : 0,
+      pmi: loan * pmiRate / 12,
+      pmiRate: pmiRate,
       hoa: p.hoa || 0,
       pmiApplies: pmiApplies
     };
@@ -34,16 +65,17 @@
     return c;
   }
 
-  // Largest price whose all-in monthly cost equals `budget`. Solved in closed form.
+  // Largest price whose all-in monthly cost fits `budget`. Solved in closed form, band by band.
   //
+  // Within one PMI band (a range of down-payment share with one PMI rate):
   //   budget - hoa = (price - down) * (f + pmi/12) + price * k
-  //     where f = P&I factor, k = (tax + ins + maint) / 12
+  //     where f = P&I factor per $1 of loan, k = (tax + ins + maint) / 12
   //   => price = (budget - hoa + down * (f + pmi/12)) / (f + pmi/12 + k)
   //
-  // PMI switches on below 20% down, so cost jumps at price = down / 0.20. Handled by solving both
-  // branches: P0 (no PMI) is valid if it keeps >= 20% down. Otherwise, any price above down/0.20
-  // carries PMI, so the answer is the larger of P1 (PMI branch) and down/0.20 (exactly 20% down,
-  // which is affordable without PMI because cost there is below budget).
+  // PMI jumps each time the down payment share drops into a lower band (20%, 15%, 10%, 5%), so cost is
+  // not continuous in price. Each band covers prices (down/b, down/a]; within it cost rises steadily, so the
+  // best price in that band is min(solved price, down/a). The answer is the best price across all bands.
+  // Example: when the PMI band's solution falls below the 20%-down price, the answer is exactly 20% down.
   function solvePrice(budget, p) {
     var f = piFactor(p.rate, p.years);
     var k = (p.taxRate + p.insRate + p.maintRate) / 12;
@@ -53,15 +85,16 @@
     // If even the down payment alone (no loan) costs more than the budget to carry, no loan applies.
     if (net <= p.down * k) return net / k;
 
-    var p0 = (net + p.down * f) / (f + k);
-    var threshold = p.pmiThreshold;
-    if (threshold <= 0 || p.pmiRate <= 0) return p0;
-    var twentyDownPrice = p.down / threshold;
-    if (p0 <= twentyDownPrice) return p0;
-
-    var g = f + p.pmiRate / 12;
-    var p1 = (net + p.down * g) / (g + k);
-    return Math.max(p1, twentyDownPrice);
+    var best = p.down; // buying outright with the down payment always fits at this point
+    pmiBands(p).forEach(function (band) {
+      var g = f + band.rate / 12;
+      var solved = (net + p.down * g) / (g + k);
+      var hi = band.a > 0 ? p.down / band.a : Infinity;
+      var lo = band.b < Infinity ? p.down / band.b : 0;
+      var cand = Math.min(solved, hi);
+      if (cand > lo && cand > best) best = cand;
+    });
+    return best;
   }
 
   // Rough annual take-home estimate. Approximate by design: one earner's payroll-tax treatment,
@@ -177,7 +210,7 @@
   function loanParams(i, maintRate) {
     return {
       down: i.down, rate: i.rate, years: i.years, taxRate: i.taxRate, insRate: i.insRate,
-      maintRate: maintRate, pmiRate: i.pmiRate, hoa: i.hoa, pmiThreshold: 0.20
+      maintRate: maintRate, pmiRate: i.pmiRate, pmiTiers: i.pmiTiers, hoa: i.hoa, pmiThreshold: 0.20
     };
   }
 
@@ -232,6 +265,7 @@
 
   var Afford = {
     piFactor: piFactor,
+    pmiRateAt: pmiRateAt,
     monthlyCosts: monthlyCosts,
     solvePrice: solvePrice,
     estimateTakeHome: estimateTakeHome,
