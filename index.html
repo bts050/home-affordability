@@ -73,6 +73,12 @@
         </label>
 
         <label class="field">
+          <span>What you pay now for rent <span class="opt">optional</span></span>
+          <span class="money"><input id="rent" inputmode="decimal"></span>
+          <small>Monthly rent or current housing payment. Used only to show how much your monthly cost would change.</small>
+        </label>
+
+        <label class="field">
           <span>Credit score</span>
           <select id="score">
             <option value="760+">760 or higher</option>
@@ -116,11 +122,12 @@
         <fieldset>
           <legend>Savings and cushion</legend>
           <div class="row">
-            <label class="field"><span>Savings goal</span>
+            <label class="field"><span>Savings beyond your 401(k)</span>
               <span class="money"><input id="savingsGoal" inputmode="decimal"></span></label>
             <label class="field"><span>Cushion</span>
               <span class="money"><input id="buffer" inputmode="decimal"></span></label>
           </div>
+          <p class="hint">Your 401(k) contribution is already taken out of take-home pay. This is extra: IRA, brokerage, college, a car fund.</p>
         </fieldset>
 
         <fieldset>
@@ -196,6 +203,7 @@
       <p class="suggest" id="suggestNote" hidden></p>
       <p class="assume" id="assumeNote" hidden></p>
       <p class="gap" id="gapText"></p>
+      <ul class="whatif" id="whatIf"></ul>
       <ul class="notes" id="notes"></ul>
 
       <div id="details">

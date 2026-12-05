@@ -134,6 +134,7 @@
     document.querySelector('.headline').hidden = empty;
     $('details').hidden = empty;
     $('gapText').hidden = empty;
+    $('whatIf').hidden = empty;
     if (empty) {
       $('assumeNote').hidden = true; $('suggestNote').hidden = true;
       $('notes').innerHTML = '';
@@ -165,9 +166,28 @@
       ? 'A lender may approve about ' + usdK(gap) + ' more than your budget comfortably carries.'
       : 'Your comfortable price is at or near what a lender would approve.';
 
+    // What-ifs: payment jump from current rent, and comfortable price if rates move a point.
+    var lines = [];
+    var rent = num('rent');
+    if (rent != null && rent > 0) {
+      var bankReal = b.costs.total + b.price * i.maintRate / 12;
+      var jump = function (x) { var dlt = x - rent; return (dlt >= 0 ? '+' : '−') + usd(Math.abs(dlt)) + '/mo'; };
+      lines.push('<strong>Compared with your ' + usd(rent) + ' rent:</strong> the comfortable home costs ' + usd(c.costs.total) +
+        '/mo all-in (' + jump(c.costs.total) + '). The bank max home costs ' + usd(bankReal) + '/mo with maintenance (' + jump(bankReal) + ').' +
+        (c.costs.total > rent ? ' Try setting aside the ' + usd(c.costs.total - rent) + ' difference each month for a few months before you buy.' : ''));
+    }
+    var priceAtRate = function (rate) {
+      var rr = A.calculate(Object.assign({}, i, { rate: rate }));
+      return rr.suggestion ? rr.suggestion.result.price : rr.comfortable.price;
+    };
+    var lower = Math.max(0, i.rate - 0.01), higher = i.rate + 0.01;
+    lines.push('<strong>If rates move a point:</strong> comfortable price about ' + usdK(priceAtRate(lower)) + ' at ' + pct(lower * 100) +
+      ', ' + usdK(c.price) + ' at ' + pct(i.rate * 100) + ' (today), ' + usdK(priceAtRate(higher)) + ' at ' + pct(higher * 100) + '.');
+    $('whatIf').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
+
     var du = i.defaultsUsed, assumed = [];
     if (du.nonHousing) assumed.push('living expenses of ' + usd(i.nonHousing) + '/mo (50% of take-home)');
-    if (du.savingsGoal) assumed.push('savings of ' + usd(i.savingsGoal) + '/mo (10%)');
+    if (du.savingsGoal) assumed.push('savings beyond your 401(k) of ' + usd(i.savingsGoal) + '/mo (10%)');
     if (du.buffer) assumed.push('a cushion of ' + usd(i.buffer) + '/mo (5%)');
     $('assumeNote').hidden = !assumed.length;
     $('assumeNote').innerHTML = assumed.length
@@ -182,7 +202,7 @@
       ['Take-home pay' + (i.takeHomeEstimated ? ' <span class="tag">estimated</span>' : ''), usd(i.takeHome)],
       ['Living expenses' + d(i.defaultsUsed.nonHousing), '−' + usd(i.nonHousing)],
       ['Debt payments', '−' + usd(i.debts)],
-      ['Savings goal' + d(i.defaultsUsed.savingsGoal), '−' + usd(i.savingsGoal)],
+      ['Savings beyond 401(k)' + d(i.defaultsUsed.savingsGoal), '−' + usd(i.savingsGoal)],
       ['Cushion' + d(i.defaultsUsed.buffer), '−' + usd(i.buffer)],
       total('Housing budget', usd(c.budget))
     ]);
@@ -221,8 +241,8 @@
         ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Refine.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
-      'Default spending split for blank fields: living expenses 50%, savings 10%, cushion 5% of take-home pay.',
-      'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the comfortable price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings goal and cushion are left out because you\'d pause them in an emergency.',
+      'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
+      'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the comfortable price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings and cushion are left out because you\'d pause them in an emergency.',
       'Bank max uses ' + pct(i.frontDti * 100, 0) + ' housing and ' + pct(i.backDti * 100, 0) + ' total-debt ratios of gross income. Real approvals vary by loan type and credit.'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
   }
