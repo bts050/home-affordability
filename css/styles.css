@@ -204,11 +204,23 @@ details.adv summary { font-weight: 600; font-size: 0.88rem; cursor: pointer; mar
 .why p { margin: 0; }
 .why-head { font-weight: 700; font-size: 0.98rem; margin-bottom: 4px !important; }
 .why-head .tag { margin-right: 4px; vertical-align: 2px; }
-.why-body { color: var(--ink); margin-bottom: 8px !important; }
-.why-fix { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.why-fix > span { font-weight: 600; margin-right: 2px; }
-.why-btn { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: 5px; border: 1px solid #c9921a; background: #fff; color: #7a4f00; cursor: pointer; }
-.why-btn:hover, .why-btn:focus-visible { background: #c9921a; color: #fff; }
+.why-body { color: var(--ink); margin-bottom: 10px !important; }
+.why-k { display: inline-block; min-width: 84px; font-size: 0.7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a5a00; }
+/* Best fix: set off by a hairline, not a box. The one solid button on the card. */
+.why-best { display: flex; align-items: center; gap: 4px 12px; padding: 10px 0 9px; border-top: 1px solid #ecd9a6; }
+.why-best .why-k { align-self: flex-start; padding-top: 3px; }
+.why-main { flex: 1 1 auto; min-width: 0; }
+.why-line { font-weight: 600; }
+.why-arrow { color: #8a5a00; margin: 0 2px; }
+.why-to { color: var(--comfy-dark, #1d4f8c); }
+.why-extra { color: var(--muted); font-size: 0.8rem; margin-top: 1px !important; }
+.why-go { flex: none; font: inherit; font-size: 0.84rem; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: 0; background: var(--comfy, #1f5fa8); color: #fff; cursor: pointer; white-space: nowrap; }
+.why-go:hover, .why-go:focus-visible { filter: brightness(1.1); }
+.why-other, .why-undo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 8px; border-top: 1px solid #ecd9a6; font-size: 0.84rem; }
+.why-undo { color: var(--muted); display: block; border-top: 0; padding-top: 6px; font-size: 0.8rem; }
+.why-link { font: inherit; padding: 0; border: 0; background: none; color: #7a4f00; font-weight: 600; text-decoration: underline; text-decoration-color: #d9b45e; text-underline-offset: 3px; cursor: pointer; }
+.why-link:hover, .why-link:focus-visible { color: #4d3200; text-decoration-color: currentColor; }
+.why-sep { color: #c9a24a; }
 @keyframes flash { 0%, 60% { background: #fff1c7; box-shadow: 0 0 0 6px #fff1c7; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 .field.flash { animation: flash 1.8s ease-out; border-radius: 4px; }
 @media (max-width: 1000px) { .why::before { right: auto; left: 50%; } }

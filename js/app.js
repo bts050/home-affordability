@@ -149,7 +149,8 @@
       : (applied ? 'With ' + usd(i.down) + ' down (suggested). ' : '') + usd(c.costs.total) + '/mo all-in. Limited by ' + c.limitedBy + '.';
 
     var sc = sg && sg.result, note = '';
-    $('suggestNote').hidden = !sg && !applied;
+    // The suggestion and its Undo now live in the gold "Why" card; this older note stays hidden.
+    $('suggestNote').hidden = true;
     if (sg) {
       pendingDown = sg.down;
       note = '<strong>Putting more down here shrinks your price. ' + usd(sg.down) + ' down gets you the most home:</strong> about ' + usdK(sc.price) +
@@ -176,7 +177,7 @@
       lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the comfortable home costs ' + usd(c.costs.total - rent) +
         ' more a month. Try setting that difference aside for a few months before you buy.');
     }
-    setHTML('whyNote', whyText(i, c, b));
+    setHTML('whyNote', whyText(i, c, b, sg));
     $('whyNote').hidden = !$('whyNote').innerHTML;
     $('whatIf').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
 
@@ -246,27 +247,68 @@
   stateSel.addEventListener('change', function () { zipChanged(true); });
 
   // ---------- "Why this price": names what caps Comfortable and the exact field that changes it ----------
-  function jump(field, label) { return '<button type="button" class="why-btn" data-jump="' + field + '">' + label + '</button>'; }
-  function whyText(i, c, b) {
+  function jump(field, label, kind) { return '<button type="button" class="' + (kind === 'go' ? 'why-go' : 'why-link') + '" data-jump="' + field + '">' + label + '</button>'; }
+  // Each card: what caps the price (one line of why), ONE best fix with its effect, then other fixes as quiet links.
+  function whyText(i, c, b, sg) {
     if (!(c.price > 0)) return '';
-    var head, body, fix;
+    var head, body, best = null, others = [];
+    // What a change would do to Comfortable, rounded like the headline; null if it barely moves it.
+    function gain(changes) {
+      var j = Object.assign({}, i, changes), p = A.calculate(j).comfortable.price;
+      return p - c.price >= 1000 ? p : null;
+    }
+    function fix(label, p, action, extra) { return { label: label, price: p, action: action, extra: extra || '' }; }
     if (/cash/.test(c.limitedBy)) {
       var after = i.cashSavings - i.down - c.closingCosts;
       head = 'Why ' + usdK(c.price) + '? Your savings run out.';
       body = i.reserveMonths > 0
-        ? 'After your ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs, the ' + usd(after) + ' left is exactly your ' + i.reserveMonths + '-month <b>Cash to keep</b> reserve. A pricier home costs more to close and needs a bigger reserve, so it wouldn\'t fit. The reserve is our suggestion, not a requirement.'
-        : 'Your ' + usd(i.cashSavings) + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs. A pricier home would cost more to close.';
-      fix = (i.reserveMonths > 0 ? jump('reserveMonths', 'Lower Cash to keep (tab 4)') : '') + jump('down', 'Change down payment (tab 1)') + jump('cashSavings', 'Update savings (tab 1)');
+        ? 'After ' + usd(i.down) + ' down and ' + usd(c.closingCosts) + ' closing costs, the ' + usd(after) + ' left is your ' + i.reserveMonths + '-month <b>Cash to keep</b> reserve.'
+        : 'Your ' + usd(i.cashSavings) + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs.';
+      var half = i.reserveMonths > 1 ? Math.floor(i.reserveMonths / 2) : 0, pr;
+      if (sg) {
+        var sc = sg.result;
+        best = fix('Put ' + usd(sg.down) + ' down instead', sc.price,
+          '<button type="button" class="why-go" data-act="apply">Use ' + usd(sg.down) + ' down</button>',
+          sc.costs.pmiApplies ? 'Adds PMI of about ' + usd(sc.costs.pmi) + '/mo.' : '');
+      } else if (i.reserveMonths > 0 && (pr = gain({ reserveMonths: half }))) {
+        best = fix('Keep ' + half + ' months of cash instead of ' + i.reserveMonths, pr, jump('reserveMonths', 'Change it', 'go'));
+      } else if ((pr = gain({ cashSavings: i.cashSavings + 10000 }))) {
+        best = fix('Every extra $10,000 saved', pr, jump('cashSavings', 'Update savings', 'go'));
+      }
+      if (!sg) others.push(jump('down', 'Down payment'));
+      if (i.reserveMonths > 0 && !/reserveMonths/.test(best && best.action)) others.push(jump('reserveMonths', 'Cash to keep'));
+      if (!/cashSavings/.test(best && best.action)) others.push(jump('cashSavings', 'Savings'));
     } else if (/lender/.test(c.limitedBy)) {
       head = 'Why ' + usdK(c.price) + '? It\'s the most a lender would likely approve.';
-      body = 'Your take-home budget could carry more, but Comfortable never goes above <b>Bank max</b>. Bank max comes from your gross income, debts and the lender ratios.';
-      fix = jump('debts', 'Change debts (tab 1)') + jump('frontDti', 'Lender rules (tab 4)');
+      body = 'Your budget could carry more, but Comfortable never goes above <b>Bank max</b>, which comes from your gross income and debts.';
+      // Pick whichever lifts the price more: clearing debts (only helps when debts bind) or $10,000 more down.
+      var pd = i.debts > 0 ? gain({ debts: 0 }) : null, pm = gain({ down: i.down + 10000 });
+      if (pd && (!pm || pd >= pm)) best = fix('Pay off your ' + usd(i.debts) + '/mo of debts', pd, jump('debts', 'Change debts', 'go'));
+      else if (pm) best = fix('Put $10,000 more down', pm, jump('down', 'Change down payment', 'go'));
+      if (!/"debts"/.test(best && best.action)) others.push(jump('debts', 'Debts'));
+      if (!/"down"/.test(best && best.action)) others.push(jump('down', 'Down payment'));
+      others.push(jump('frontDti', 'Lender rules'));
     } else if (/budget/.test(c.limitedBy)) {
-      head = 'Why ' + usdK(c.price) + '? It\'s what your monthly housing budget can carry.';
-      body = 'Take-home pay minus living expenses, debts, savings and cushion leaves <b>' + usd(c.budget) + ' a month</b> for everything the house costs: mortgage, PMI, tax, insurance, HOA and upkeep.';
-      fix = jump('nonHousing', 'Change spending (tab 2)') + jump('maintPct', 'Home costs (tab 3)') + jump('rate', 'Interest rate (tab 4)');
+      head = 'Why ' + usdK(c.price) + '? It\'s what your monthly budget can carry.';
+      body = 'After spending, debts and savings, <b>' + usd(c.budget) + '/mo</b> is left for everything the house costs.';
+      var pb;
+      if (i.defaultsUsed.nonHousing) {
+        best = fix('Enter your real monthly spending', null, jump('nonHousing', 'Enter spending', 'go'), 'We assumed half your take-home. Yours may be lower.');
+      } else if ((pb = gain({ nonHousing: Math.max(0, i.nonHousing - 200) }))) {
+        best = fix('Spend $200/mo less', pb, jump('nonHousing', 'Change spending', 'go'));
+      }
+      if (!i.defaultsUsed.nonHousing && !best) others.push(jump('nonHousing', 'Spending'));
+      others.push(jump('savingsGoal', 'Savings goal'), jump('rate', 'Interest rate'), jump('maintPct', 'Home costs'));
     } else return '';
-    return '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p><p class="why-fix"><span>To change it:</span> ' + fix + '</p>';
+    var h = '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p>';
+    if (best) {
+      h += '<div class="why-best"><span class="why-k">Best fix</span><div class="why-main"><p class="why-line">' + best.label +
+        (best.price ? ' <span class="why-arrow">→</span> <b class="why-to">about ' + usdK(best.price) + '</b>' : '') + '</p>' +
+        (best.extra ? '<p class="why-extra">' + best.extra + '</p>' : '') + '</div>' + best.action + '</div>';
+    }
+    if (others.length) h += '<p class="why-other"><span class="why-k">' + (best ? 'Other fixes' : 'To change it') + '</span> ' + others.join('<span class="why-sep">·</span>') + '</p>';
+    if (applied) h += '<p class="why-undo">Using the suggested ' + usd(i.down) + ' down. You entered ' + usd(applied.down) + ' (' + usdK(applied.price) + '). <button type="button" class="why-link" data-act="undo">Undo</button></p>';
+    return h;
   }
   // Jump to a field: open its tab (and any folded section), focus it and flash it.
   document.addEventListener('click', function (e) {
@@ -419,7 +461,7 @@
   var applied = null;     // { down, price } the user had before applying, or null
   var pendingDown = null; // the suggestion currently on offer
   var lastNote = '';
-  $('suggestNote').addEventListener('click', function (e) {
+  function onSuggest(e) {
     var act = e.target.getAttribute && e.target.getAttribute('data-act');
     if (!act) return;
     var down = $('down');
@@ -431,7 +473,9 @@
       applied = null;
     }
     render();
-  });
+  }
+  $('suggestNote').addEventListener('click', onSuggest);
+  $('whyNote').addEventListener('click', onSuggest);
   $('down').addEventListener('input', function () { applied = null; });
 
   // Dollar fields show thousands separators as you type ("50000" -> "50,000").
