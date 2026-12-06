@@ -101,7 +101,12 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 .results.preview .headline, .results.preview #details .grid, .results.preview .details-head { filter: grayscale(1); opacity: .78; }
 .results.preview .card.comfy { background: linear-gradient(135deg, #8c96a3, #6d7784); box-shadow: 0 8px 20px rgba(60,70,85,.18); }
 .results.preview details.assumptions { display: none; }
-.assume { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: #fdf6e7; border: 1px solid #f1dfb5; font-size: 0.88rem; }
+.assume { display: flex; gap: 10px; align-items: flex-start; margin: 14px 2px 0; padding: 10px 12px; border-radius: 6px; background: #f2f5f9; border: 1px solid #dde3ec; border-left: 3px solid #64748b; font-size: 0.88rem; color: var(--ink); }
+.assume[hidden] { display: none; }
+/* Informational, not a limit: slate, so gold stays reserved for the "Why" card. */
+.assume-i { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: #64748b; color: #fff; font: italic 700 12px/18px Georgia, serif; text-align: center; }
+.assume .why-link { color: #334155; text-decoration-color: #94a3b8; }
+.assume .why-link:hover, .assume .why-link:focus-visible { color: #0f172a; text-decoration-color: currentColor; }
 .suggest { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: var(--comfy-soft); border: 1px solid #b7e0d9; font-size: 0.9rem; }
 .note-btn { margin-left: 4px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--comfy, #0f766e); background: #fff; color: var(--comfy, #0f766e); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .note-btn:hover { background: var(--comfy, #0f766e); color: #fff; }
@@ -206,21 +211,26 @@ details.adv summary { font-weight: 600; font-size: 0.88rem; cursor: pointer; mar
 .why-head .tag { margin-right: 4px; vertical-align: 2px; }
 .why-body { color: var(--ink); margin-bottom: 10px !important; }
 .why-k { display: inline-block; min-width: 84px; font-size: 0.7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a5a00; }
-/* Best fix: set off by a hairline, not a box. The one solid button on the card. */
-.why-best { display: flex; align-items: center; gap: 4px 12px; padding: 10px 0 9px; border-top: 1px solid #ecd9a6; }
-.why-best .why-k { align-self: flex-start; padding-top: 3px; }
+/* Best fix and Other fixes share one row layout: section label | what to do (+ price) | button. Hairlines, no boxes. */
+.why-row { display: flex; gap: 4px 12px; padding: 9px 0; border-top: 1px solid #ecd9a6; }
+.why-row .why-k { flex: none; padding-top: 4px; }
+.why-items { flex: 1 1 auto; min-width: 0; display: grid; gap: 8px; }
+.why-item { display: flex; align-items: center; gap: 12px; }
 .why-main { flex: 1 1 auto; min-width: 0; }
 .why-line { font-weight: 600; }
+.why-other .why-line { font-weight: 500; }
 .why-arrow { color: #8a5a00; margin: 0 2px; }
 .why-to { color: var(--comfy-dark, #1d4f8c); }
+.why-other .why-to { color: var(--ink); }
 .why-extra { color: var(--muted); font-size: 0.8rem; margin-top: 1px !important; }
-.why-go { flex: none; font: inherit; font-size: 0.84rem; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: 0; background: var(--comfy, #1f5fa8); color: #fff; cursor: pointer; white-space: nowrap; }
-.why-go:hover, .why-go:focus-visible { filter: brightness(1.1); }
-.why-other, .why-undo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding-top: 8px; border-top: 1px solid #ecd9a6; font-size: 0.84rem; }
-.why-undo { color: var(--muted); display: block; border-top: 0; padding-top: 6px; font-size: 0.8rem; }
+.why-go, .why-alt { flex: none; min-width: 168px; text-align: center; font: inherit; font-size: 0.84rem; font-weight: 600; padding: 6px 14px; border-radius: 6px; border: 0; cursor: pointer; white-space: nowrap; }
+.why-go { background: var(--comfy, #1f5fa8); color: #fff; }
+.why-alt { font-size: 0.8rem; padding: 4px 12px; background: #fffdf6; color: #7a4f00; box-shadow: inset 0 0 0 1px #c9921a; }
+.why-alt:hover, .why-alt:focus-visible { background: #c9921a; color: #fff; filter: none !important; }
+.why-go:hover, .why-go:focus-visible, .why-alt:hover, .why-alt:focus-visible { filter: brightness(1.12); }
+.why-undo { margin-top: 2px !important; padding-top: 7px; border-top: 1px solid #ecd9a6; color: var(--muted); font-size: 0.8rem; }
 .why-link { font: inherit; padding: 0; border: 0; background: none; color: #7a4f00; font-weight: 600; text-decoration: underline; text-decoration-color: #d9b45e; text-underline-offset: 3px; cursor: pointer; }
 .why-link:hover, .why-link:focus-visible { color: #4d3200; text-decoration-color: currentColor; }
-.why-sep { color: #c9a24a; }
 @keyframes flash { 0%, 60% { background: #fff1c7; box-shadow: 0 0 0 6px #fff1c7; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
 .field.flash { animation: flash 1.8s ease-out; border-radius: 4px; }
 @media (max-width: 1000px) { .why::before { right: auto; left: 50%; } }

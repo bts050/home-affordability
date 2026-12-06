@@ -186,10 +186,11 @@
     if (du.savingsGoal) assumed.push('savings beyond your 401(k) of ' + usd(i.savingsGoal) + '/mo (10%)');
     if (du.buffer) assumed.push('a cushion of ' + usd(i.buffer) + '/mo (5%)');
     $('assumeNote').hidden = !assumed.length;
-    $('assumeNote').innerHTML = assumed.length
-      ? '<strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
-        (du.nonHousing ? 'Enter your real monthly spending in tab 2 (Budget) for a number you can rely on.' : 'Change these in tab 2 (Budget).')
-      : '';
+    setHTML('assumeNote', assumed.length
+      ? '<span class="assume-i" aria-hidden="true">i</span><span><strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
+        (du.nonHousing ? jump('nonHousing', 'Enter your real monthly spending') + ' for a number you can rely on.'
+          : jump(du.savingsGoal ? 'savingsGoal' : 'buffer', 'Change ' + (assumed.length > 1 ? 'these' : 'it')) + ' in tab 2 (Budget).') + '</span>'
+      : '');
 
     $('notes').innerHTML = c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
 
@@ -247,66 +248,63 @@
   stateSel.addEventListener('change', function () { zipChanged(true); });
 
   // ---------- "Why this price": names what caps Comfortable and the exact field that changes it ----------
-  function jump(field, label, kind) { return '<button type="button" class="' + (kind === 'go' ? 'why-go' : 'why-link') + '" data-jump="' + field + '">' + label + '</button>'; }
+  function jump(field, label, kind) { return '<button type="button" class="' + (kind === 'go' ? 'why-go' : kind === 'alt' ? 'why-alt' : 'why-link') + '" data-jump="' + field + '">' + label + '</button>'; }
   // Each card: what caps the price (one line of why), ONE best fix with its effect, then other fixes as quiet links.
   function whyText(i, c, b, sg) {
     if (!(c.price > 0)) return '';
-    var head, body, best = null, others = [];
+    var head, body, best = null, opts = [];
     // What a change would do to Comfortable, rounded like the headline; null if it barely moves it.
     function gain(changes) {
       var j = Object.assign({}, i, changes), p = A.calculate(j).comfortable.price;
       return p - c.price >= 1000 ? p : null;
     }
-    function fix(label, p, action, extra) { return { label: label, price: p, action: action, extra: extra || '' }; }
+    // A fix: what to do, the price it gets you (null = can't say), the field it opens.
+    function fix(label, p, field, btn, extra) { return { label: label, price: p, field: field, btn: btn, extra: extra || '' }; }
+    function add(f) { if (f && (f.price || f.price === null)) opts.push(f); }
+    var half = i.reserveMonths > 1 ? Math.floor(i.reserveMonths / 2) : 0;
     if (/cash/.test(c.limitedBy)) {
       var after = i.cashSavings - i.down - c.closingCosts;
       head = 'Why ' + usdK(c.price) + '? Your savings run out.';
       body = i.reserveMonths > 0
         ? 'After ' + usd(i.down) + ' down and ' + usd(c.closingCosts) + ' closing costs, the ' + usd(after) + ' left is your ' + i.reserveMonths + '-month <b>Cash to keep</b> reserve.'
         : 'Your ' + usd(i.cashSavings) + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs.';
-      var half = i.reserveMonths > 1 ? Math.floor(i.reserveMonths / 2) : 0, pr;
       if (sg) {
         var sc = sg.result;
-        best = fix('Put ' + usd(sg.down) + ' down instead', sc.price,
-          '<button type="button" class="why-go" data-act="apply">Use ' + usd(sg.down) + ' down</button>',
-          sc.costs.pmiApplies ? 'Adds PMI of about ' + usd(sc.costs.pmi) + '/mo.' : '');
-      } else if (i.reserveMonths > 0 && (pr = gain({ reserveMonths: half }))) {
-        best = fix('Keep ' + half + ' months of cash instead of ' + i.reserveMonths, pr, jump('reserveMonths', 'Change it', 'go'));
-      } else if ((pr = gain({ cashSavings: i.cashSavings + 10000 }))) {
-        best = fix('Every extra $10,000 saved', pr, jump('cashSavings', 'Update savings', 'go'));
+        best = fix('Put ' + usd(sg.down) + ' down instead', sc.price, null, null, 'Keeps your full ' + i.reserveMonths + '-month reserve.' + (sc.costs.pmiApplies ? ' Adds PMI of about ' + usd(sc.costs.pmi) + '/mo.' : ''));
+        best.action = '<button type="button" class="why-go" data-act="apply">Use ' + usd(sg.down) + ' down</button>';
       }
-      if (!sg) others.push(jump('down', 'Down payment'));
-      if (i.reserveMonths > 0 && !/reserveMonths/.test(best && best.action)) others.push(jump('reserveMonths', 'Cash to keep'));
-      if (!/cashSavings/.test(best && best.action)) others.push(jump('cashSavings', 'Savings'));
+      if (i.reserveMonths > 0) add(fix('Keep ' + half + ' months of cash instead of ' + i.reserveMonths, gain({ reserveMonths: half }), 'reserveMonths', 'Change Cash to keep', 'It\'s a suggestion, not a lender rule.'));
+      add(fix('Every extra $10,000 saved', gain({ cashSavings: i.cashSavings + 10000 }), 'cashSavings', 'Update savings'));
     } else if (/lender/.test(c.limitedBy)) {
       head = 'Why ' + usdK(c.price) + '? It\'s the most a lender would likely approve.';
       body = 'Your budget could carry more, but Comfortable never goes above <b>Bank max</b>, which comes from your gross income and debts.';
-      // Pick whichever lifts the price more: clearing debts (only helps when debts bind) or $10,000 more down.
-      var pd = i.debts > 0 ? gain({ debts: 0 }) : null, pm = gain({ down: i.down + 10000 });
-      if (pd && (!pm || pd >= pm)) best = fix('Pay off your ' + usd(i.debts) + '/mo of debts', pd, jump('debts', 'Change debts', 'go'));
-      else if (pm) best = fix('Put $10,000 more down', pm, jump('down', 'Change down payment', 'go'));
-      if (!/"debts"/.test(best && best.action)) others.push(jump('debts', 'Debts'));
-      if (!/"down"/.test(best && best.action)) others.push(jump('down', 'Down payment'));
-      others.push(jump('frontDti', 'Lender rules'));
+      if (i.debts > 0) add(fix('Pay off your ' + usd(i.debts) + '/mo of debts', gain({ debts: 0 }), 'debts', 'Change debts'));
+      add(fix('Put $10,000 more down', gain({ down: i.down + 10000 }), 'down', 'Change down payment'));
+      opts.sort(function (x, y) { return y.price - x.price; });
+      add(fix('Use your lender\'s own ratios, if they quoted them', null, 'frontDti', 'Lender rules'));
     } else if (/budget/.test(c.limitedBy)) {
       head = 'Why ' + usdK(c.price) + '? It\'s what your monthly budget can carry.';
       body = 'After spending, debts and savings, <b>' + usd(c.budget) + '/mo</b> is left for everything the house costs.';
-      var pb;
-      if (i.defaultsUsed.nonHousing) {
-        best = fix('Enter your real monthly spending', null, jump('nonHousing', 'Enter spending', 'go'), 'We assumed half your take-home. Yours may be lower.');
-      } else if ((pb = gain({ nonHousing: Math.max(0, i.nonHousing - 200) }))) {
-        best = fix('Spend $200/mo less', pb, jump('nonHousing', 'Change spending', 'go'));
-      }
-      if (!i.defaultsUsed.nonHousing && !best) others.push(jump('nonHousing', 'Spending'));
-      others.push(jump('savingsGoal', 'Savings goal'), jump('rate', 'Interest rate'), jump('maintPct', 'Home costs'));
+      if (i.defaultsUsed.nonHousing) add(fix('Enter your real monthly spending', null, 'nonHousing', 'Enter spending', 'We assumed half your take-home. Yours may be lower.'));
+      var rest = [];
+      if (!i.defaultsUsed.nonHousing) rest.push(fix('Spend $200/mo less', gain({ nonHousing: Math.max(0, i.nonHousing - 200) }), 'nonHousing', 'Change spending'));
+      if (i.debts > 0) rest.push(fix('Pay off your ' + usd(i.debts) + '/mo of debts', gain({ debts: 0 }), 'debts', 'Change debts'));
+      if (i.savingsGoal >= 100) rest.push(fix('Save $100/mo less', gain({ savingsGoal: i.savingsGoal - 100 }), 'savingsGoal', 'Change savings'));
+      rest.push(fix('Find a rate 0.5 points lower', gain({ rate: i.rate - 0.005 }), 'rate', 'Change rate'));
+      rest.filter(function (f) { return f.price; }).sort(function (x, y) { return y.price - x.price; }).forEach(add);
     } else return '';
-    var h = '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p>';
-    if (best) {
-      h += '<div class="why-best"><span class="why-k">Best fix</span><div class="why-main"><p class="why-line">' + best.label +
-        (best.price ? ' <span class="why-arrow">→</span> <b class="why-to">about ' + usdK(best.price) + '</b>' : '') + '</p>' +
-        (best.extra ? '<p class="why-extra">' + best.extra + '</p>' : '') + '</div>' + best.action + '</div>';
+    if (!best) best = opts.shift();
+    opts = opts.slice(0, 3);
+    function main(f) {
+      return '<div class="why-main"><p class="why-line">' + f.label +
+        (f.price ? ' <span class="why-arrow">→</span> <b class="why-to">about ' + usdK(f.price) + '</b>' : '') + '</p>' +
+        (f.extra ? '<p class="why-extra">' + f.extra + '</p>' : '') + '</div>';
     }
-    if (others.length) h += '<p class="why-other"><span class="why-k">' + (best ? 'Other fixes' : 'To change it') + '</span> ' + others.join('<span class="why-sep">·</span>') + '</p>';
+    var h = '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p>';
+    if (best) h += '<div class="why-row why-best"><span class="why-k">Best fix</span><div class="why-items"><div class="why-item">' + main(best) +
+      (best.action || jump(best.field, best.btn, 'go')) + '</div></div></div>';
+    if (opts.length) h += '<div class="why-row why-other"><span class="why-k">Other fixes</span><div class="why-items">' +
+      opts.map(function (f) { return '<div class="why-item">' + main(f) + jump(f.field, f.btn, 'alt') + '</div>'; }).join('') + '</div></div>';
     if (applied) h += '<p class="why-undo">Using the suggested ' + usd(i.down) + ' down. You entered ' + usd(applied.down) + ' (' + usdK(applied.price) + '). <button type="button" class="why-link" data-act="undo">Undo</button></p>';
     return h;
   }

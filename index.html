@@ -75,19 +75,21 @@
           </label>
         </div>
         <div id="thEstimate">
-          <label class="field" for="filing">
-            <span>Tax filing status</span>
-            <select id="filing">
-              <option value="single">Single</option>
-              <option value="mfj">Married filing jointly</option>
-            </select>
-          </label>
+          <div class="row">
+            <label class="field" for="filing">
+              <span>Tax filing status</span>
+              <select id="filing">
+                <option value="single">Single</option>
+                <option value="mfj">Married, jointly</option>
+              </select>
+            </label>
+            <label class="field" for="stateTaxPct"><span>State + local tax<button type="button" class="tip" aria-label="About state income tax" data-tip="A flat rough rate for your state. Leave blank to use ours, or type your own if you know it.">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
+          </div>
+          <p class="using" id="stateTaxUsing"></p>
           <div class="row">
             <label class="field" for="k401Pct"><span>401(k)<button type="button" class="tip" aria-label="About 401(k)" data-tip="The share of gross pay you put into a 401(k) or similar plan. It comes out before you're paid.">?</button></span><span class="pct"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
             <label class="field" for="health"><span>Health ins. / mo<button type="button" class="tip" aria-label="About health insurance" data-tip="What your paycheck pays for health, dental and vision coverage each month.">?</button></span><span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
           </div>
-          <label class="field" for="stateTaxPct"><span>State + local income tax<button type="button" class="tip" aria-label="About state income tax" data-tip="A flat rough rate for your state. Leave blank to use ours, or type your own if you know it.">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
-          <p class="using" id="stateTaxUsing"></p>
         </div>
         <div class="math" id="budgetMath" aria-live="polite"></div>
         <p class="using" id="spendUsing"></p>
