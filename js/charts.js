@@ -107,8 +107,9 @@
   }
 
   // ---------- Waterfall (start total, steps down, end total) ----------
-  function waterfall(host, steps, label) {
-    var W = width(host), H = 190, T = 18, B = 34, L = 4, n = steps.length;
+  function waterfall(host, steps, label, split) {
+    // split: { at: index of the first step in the second group, left: 'title', right: 'title' }
+    var W = width(host), H = split ? 206 : 190, T = split ? 34 : 18, B = 34, L = 4, n = steps.length;
     var bw = Math.min(56, (W - L * 2) / n - 10), gapX = ((W - L * 2) - bw * n) / (n - 1 || 1);
     var max = Math.max.apply(null, steps.map(function (st) { return Math.max(st.from, st.to); })) * 1.08 || 1;
     var y = function (v) { return T + (1 - v / max) * (H - T - B); };
@@ -116,15 +117,23 @@
     el('line', { x1: 0, x2: W, y1: y(0), y2: y(0), stroke: '#cfd4dc' }, s);
     steps.forEach(function (st, k) {
       var x = L + k * (bw + gapX), top = y(Math.max(st.from, st.to)), bot = y(Math.min(st.from, st.to));
-      var r = el('rect', { x: x, y: top, width: bw, height: Math.max(1, bot - top), rx: 3, fill: st.color }, s);
+      var r = el('rect', st.keep
+        ? { x: x + 1, y: top + 1, width: bw - 2, height: Math.max(1, bot - top - 2), rx: 3, fill: '#e3f6f1', stroke: st.color, 'stroke-width': 2, 'stroke-dasharray': '5 3' }
+        : { x: x, y: top, width: bw, height: Math.max(1, bot - top), rx: 3, fill: st.color }, s);
       tip(r, st.label + ': ' + usd(Math.abs(st.to - st.from)) + (st.unit != null ? st.unit : '/mo'));
       if (k < n - 1) {
         var level = st.total ? Math.max(st.from, st.to) : st.to;
         el('line', { x1: x + bw, x2: L + (k + 1) * (bw + gapX), y1: y(level), y2: y(level), stroke: '#9aa1ad', 'stroke-dasharray': '2 2' }, s);
       }
-      text(s, x + bw / 2, top - 5, (st.limit ? 'limit ' : '') + (st.total ? '' : '−') + short(st.to - st.from), { 'text-anchor': 'middle', 'font-size': 11, fill: st.limit ? LIMIT : INK, 'font-weight': st.total ? 700 : 400 });
+      text(s, x + bw / 2, top - 5, (st.limit ? 'limit ' : '') + (st.total ? '' : st.plus ? '+' : '−') + short(st.to - st.from), { 'text-anchor': 'middle', 'font-size': 11, fill: st.limit ? LIMIT : INK, 'font-weight': st.total ? 700 : 400 });
       st.short.split(' ').forEach(function (w, wi) { text(s, x + bw / 2, H - B + 14 + wi * 12, w, { 'text-anchor': 'middle', 'font-size': 10.5 }); });
     });
+    if (split) {
+      var sx = L + split.at * (bw + gapX) - gapX / 2;
+      el('line', { x1: sx, x2: sx, y1: 2, y2: H - 4, stroke: '#9aa1ad', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, s);
+      text(s, 0, 12, split.left, { 'font-size': 11, 'font-weight': 600, fill: INK });
+      text(s, sx + 8, 12, split.right, { 'font-size': 11, 'font-weight': 600, fill: '#00806a' });
+    }
   }
 
   function takeHomeChart(host, d) {
@@ -137,15 +146,31 @@
     waterfall(host, steps, 'Take-home ' + usd(i.takeHome) + ' a month leaves a housing budget of ' + usd(Math.max(0, cur)));
   }
 
+  // Cash: what you pay to close (left), then what we suggest you keep (right, dashed: not a cost).
   function cashChart(host, d) {
-    var down = d.i.down, have = d.i.cashSavings;
-    var start = have != null ? have : down + d.c.closingCosts + d.c.reserve, cur = start;
-    var steps = [{ label: have != null ? 'Your savings' : 'Cash needed', short: have != null ? 'Savings' : 'Cash needed', from: 0, to: start, color: '#5b6475', total: true, unit: '' }];
-    [['Down payment', 'Down', down, '#257de0'], ['Closing costs', 'Closing', d.c.closingCosts, '#f47230'], ['Keep in reserve (recommended)', 'Reserve', d.c.reserve, '#00b894']].forEach(function (x) {
-      steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: x[3], unit: '' }); cur -= x[2];
-    });
-    if (have != null) steps.push({ label: 'Left over', short: 'Left over', from: 0, to: Math.max(0, cur), color: '#9aa1ad', total: true, unit: '', limit: comfyBind(d).kind === 'cash' });
-    waterfall(host, steps, have != null ? 'Savings ' + usd(have) + ', left over ' + usd(cur) : 'Cash needed ' + usd(start));
+    var down = d.i.down, have = d.i.cashSavings, cc = d.c.closingCosts, res = d.c.reserve, steps;
+    var keepLabel = 'Reserve';
+    if (have != null) {
+      var after = have - down - cc;
+      steps = [
+        { label: 'Your savings', short: 'Savings', from: 0, to: have, color: '#5b6475', total: true, unit: '' },
+        { label: 'Down payment', short: 'Down', from: have, to: have - down, color: '#257de0', unit: '' },
+        { label: 'Closing costs', short: 'Closing', from: have - down, to: after, color: '#f47230', unit: '' },
+        { label: 'Left after closing', short: 'After closing', from: 0, to: Math.max(0, after), color: '#8a93a3', total: true, unit: '' },
+        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: Math.max(0, after), to: Math.max(0, after - res), color: '#00b894', keep: true, unit: '' },
+        { label: 'Spare after the reserve', short: 'Spare', from: 0, to: Math.max(0, after - res), color: '#c3c8d0', total: true, unit: '', limit: comfyBind(d).kind === 'cash' }
+      ];
+      waterfall(host, steps, 'Savings ' + usd(have) + ': ' + usd(after) + ' left after closing, ' + usd(res) + ' suggested reserve', { at: 4, left: 'Cash to close', right: 'Cash to keep' });
+    } else {
+      steps = [
+        { label: 'Down payment', short: 'Down', from: 0, to: down, color: '#257de0', plus: true, unit: '' },
+        { label: 'Closing costs', short: 'Closing', from: down, to: down + cc, color: '#f47230', plus: true, unit: '' },
+        { label: 'Cash to close', short: 'To close', from: 0, to: down + cc, color: '#5b6475', total: true, unit: '' },
+        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: down + cc, to: down + cc + res, color: '#00b894', keep: true, plus: true, unit: '' },
+        { label: 'Savings this needs', short: 'Savings needed', from: 0, to: down + cc + res, color: '#8a93a3', total: true, unit: '' }
+      ];
+      waterfall(host, steps, 'Cash to close ' + usd(down + cc) + ', plus a suggested ' + usd(res) + ' reserve', { at: 3, left: 'Cash to close', right: 'Cash to keep' });
+    }
   }
 
   // ---------- Rates: bank max vs comfortable at each rate (dumbbell) ----------
@@ -223,16 +248,29 @@
     ]);
   }
   function cashTable(host, d) {
-    var down = d.i.down, have = d.i.cashSavings, m = have != null ? '−' : '';
-    var rows = [];
-    if (have != null) rows.push(['Your savings', usd(have)]);
-    rows.push(['Down payment', m + usd(down)]);
-    rows.push(['Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)', m + usd(d.c.closingCosts)]);
-    rows.push(['Keep in reserve, ' + d.i.reserveMonths + ' mo' + tag('recommended', 'Our safety-net suggestion, not a lender requirement: months of essential spending (living expenses, debts and housing) left in the bank.'), m + usd(d.c.reserve)]);
+    var down = d.i.down, have = d.i.cashSavings, cc = d.c.closingCosts, res = d.c.reserve, rows = [];
     var cashBinds = comfyBind(d).kind === 'cash';
-    rows.push(cls(have != null ? ['Left over', (cashBinds ? TAG_LIMIT : '') + usd(have - d.c.cashNeeded)] : ['Cash needed', usd(d.c.cashNeeded)], 'total'));
-    table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.'
-      : cashBinds ? 'Cash is what caps your comfortable price: every dollar of savings is used, so a pricier home would not leave enough for closing costs and the reserve.' : '');
+    var ccLabel = 'Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)';
+    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Cash to keep in tab 4.'), (have != null ? '−' : '') + usd(res)];
+    rows.push(cls(['Cash to close', ''], 'group'));
+    if (have != null) {
+      rows.push(['Your savings', usd(have)]);
+      rows.push(['Down payment', '−' + usd(down)]);
+      rows.push([ccLabel, '−' + usd(cc)]);
+      rows.push(cls(['Left after closing', usd(have - down - cc)], 'subtotal'));
+      rows.push(cls(['Cash to keep (suggested, optional)', ''], 'group keep'));
+      rows.push(keepRow);
+      rows.push(cls(['Spare after the reserve', (cashBinds ? TAG_LIMIT : '') + usd(Math.abs(have - down - cc - res) < 1 ? 0 : have - down - cc - res)], 'total'));
+    } else {
+      rows.push(['Down payment', usd(down)]);
+      rows.push([ccLabel, usd(cc)]);
+      rows.push(cls(['Cash to close', usd(down + cc)], 'subtotal'));
+      rows.push(cls(['Cash to keep (suggested, optional)', ''], 'group keep'));
+      rows.push(keepRow);
+      rows.push(cls(['Savings this needs', usd(down + cc + res)], 'total'));
+    }
+    table(host, null, rows, have == null ? 'Enter your total savings in tab 1 to check that this fits.'
+      : cashBinds ? 'Your savings cover closing, and what\'s left only just covers the suggested reserve. That is what caps the comfortable price.' : '');
   }
   function rateTable(host, d) {
     table(host, ['Rate', 'Comfortable', 'Bank max', 'Gap'], rateRows(d).map(function (rw) {

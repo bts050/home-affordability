@@ -122,6 +122,7 @@
     $('whatIf').hidden = empty;
     guide(i, empty ? null : A.calculate(i));
     if (empty) {
+      $('whyNote').hidden = true;
       // Preview: the real layout drawn from an example buyer, in grey, with every number blanked.
       $('assumeNote').hidden = true; $('suggestNote').hidden = true;
       $('notes').innerHTML = '';
@@ -175,9 +176,8 @@
       lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the comfortable home costs ' + usd(c.costs.total - rent) +
         ' more a month. Try setting that difference aside for a few months before you buy.');
     }
-    if (c.price > 0 && /cash/.test(c.limitedBy) && i.reserveMonths > 0) {
-      lines.push('<strong>Your price is capped partly by the ' + i.reserveMonths + '-month safety net</strong> (' + usd(c.reserve) + ' kept in the bank). It\'s our suggestion, not a requirement: lower it in tab 4 if you\'re comfortable with less.');
-    }
+    setHTML('whyNote', whyText(i, c, b));
+    $('whyNote').hidden = !$('whyNote').innerHTML;
     $('whatIf').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
 
     var du = i.defaultsUsed, assumed = [];
@@ -244,6 +244,44 @@
   }
   $('zip').addEventListener('input', function () { zipChanged(); });
   stateSel.addEventListener('change', function () { zipChanged(true); });
+
+  // ---------- "Why this price": names what caps Comfortable and the exact field that changes it ----------
+  function jump(field, label) { return '<button type="button" class="why-btn" data-jump="' + field + '">' + label + '</button>'; }
+  function whyText(i, c, b) {
+    if (!(c.price > 0)) return '';
+    var head, body, fix;
+    if (/cash/.test(c.limitedBy)) {
+      var after = i.cashSavings - i.down - c.closingCosts;
+      head = 'Why ' + usdK(c.price) + '? Your savings run out.';
+      body = i.reserveMonths > 0
+        ? 'After your ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs, the ' + usd(after) + ' left is exactly your ' + i.reserveMonths + '-month <b>Cash to keep</b> reserve. A pricier home costs more to close and needs a bigger reserve, so it wouldn\'t fit. The reserve is our suggestion, not a requirement.'
+        : 'Your ' + usd(i.cashSavings) + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs. A pricier home would cost more to close.';
+      fix = (i.reserveMonths > 0 ? jump('reserveMonths', 'Lower Cash to keep (tab 4)') : '') + jump('down', 'Change down payment (tab 1)') + jump('cashSavings', 'Update savings (tab 1)');
+    } else if (/lender/.test(c.limitedBy)) {
+      head = 'Why ' + usdK(c.price) + '? It\'s the most a lender would likely approve.';
+      body = 'Your take-home budget could carry more, but Comfortable never goes above <b>Bank max</b>. Bank max comes from your gross income, debts and the lender ratios.';
+      fix = jump('debts', 'Change debts (tab 1)') + jump('frontDti', 'Lender rules (tab 4)');
+    } else if (/budget/.test(c.limitedBy)) {
+      head = 'Why ' + usdK(c.price) + '? It\'s what your monthly housing budget can carry.';
+      body = 'Take-home pay minus living expenses, debts, savings and cushion leaves <b>' + usd(c.budget) + ' a month</b> for everything the house costs: mortgage, PMI, tax, insurance, HOA and upkeep.';
+      fix = jump('nonHousing', 'Change spending (tab 2)') + jump('maintPct', 'Home costs (tab 3)') + jump('rate', 'Interest rate (tab 4)');
+    } else return '';
+    return '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p><p class="why-fix"><span>To change it:</span> ' + fix + '</p>';
+  }
+  // Jump to a field: open its tab (and any folded section), focus it and flash it.
+  document.addEventListener('click', function (e) {
+    var bt = e.target.closest && e.target.closest('[data-jump]');
+    if (!bt) return;
+    var id = bt.dataset.jump, f = $(id);
+    if (id === 'nonHousing' || id === 'savingsGoal' || id === 'buffer') { showSpend = true; render(); }
+    var pane = f.closest('.tabpane'), tab = document.querySelector('[aria-controls="' + pane.id + '"]');
+    selectTab(tab);
+    var det = f.closest('details'); if (det) det.open = true;
+    var field = f.closest('.field') || f;
+    f.focus({ preventScroll: true });
+    field.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    field.classList.remove('flash'); void field.offsetWidth; field.classList.add('flash');
+  });
 
   // ---------- Guided inputs: "Using:" lines, running sums, path picker ----------
   var thMode = 'estimate', showState = false, showSpend = false, showPmi = false;

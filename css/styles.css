@@ -194,3 +194,21 @@ details.adv summary { font-weight: 600; font-size: 0.88rem; cursor: pointer; mar
 .cash-split .group-label { margin: 4px 0 0; }
 .sub-label { color: var(--muted); font-size: 0.76rem; margin: 0 0 8px; }
 .cash-split .keep { border-left: 1px dashed var(--line); padding-left: 10px; margin-left: -1px; }
+.card-table tr.group td { border-bottom: 0; }
+.card-table tr.group th { padding-top: 10px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; border-bottom: 0; }
+.card-table tr.group.keep th { color: #00806a; border-top: 1px dashed #9aa1ad; }
+
+/* "Why this price" callout, tied to the Comfortable card by a notch */
+.why { position: relative; margin: 14px 0 4px; padding: 12px 14px; background: #fff8e8; border: 1px solid #e8c875; border-left: 4px solid #c9921a; border-radius: 6px; font-size: 0.88rem; box-shadow: 0 2px 8px rgba(138,90,0,.08); }
+.why::before { content: ""; position: absolute; top: -9px; right: 24%; width: 16px; height: 16px; background: #fff8e8; border-left: 1px solid #e8c875; border-top: 1px solid #e8c875; transform: rotate(45deg); }
+.why p { margin: 0; }
+.why-head { font-weight: 700; font-size: 0.98rem; margin-bottom: 4px !important; }
+.why-head .tag { margin-right: 4px; vertical-align: 2px; }
+.why-body { color: var(--ink); margin-bottom: 8px !important; }
+.why-fix { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.why-fix > span { font-weight: 600; margin-right: 2px; }
+.why-btn { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border-radius: 5px; border: 1px solid #c9921a; background: #fff; color: #7a4f00; cursor: pointer; }
+.why-btn:hover, .why-btn:focus-visible { background: #c9921a; color: #fff; }
+@keyframes flash { 0%, 60% { background: #fff1c7; box-shadow: 0 0 0 6px #fff1c7; } 100% { background: transparent; box-shadow: 0 0 0 6px transparent; } }
+.field.flash { animation: flash 1.8s ease-out; border-radius: 4px; }
+@media (max-width: 1000px) { .why::before { right: auto; left: 50%; } }
