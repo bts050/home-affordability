@@ -141,7 +141,7 @@
     var down = d.i.down, have = d.i.cashSavings;
     var start = have != null ? have : down + d.c.closingCosts + d.c.reserve, cur = start;
     var steps = [{ label: have != null ? 'Your savings' : 'Cash needed', short: have != null ? 'Savings' : 'Cash needed', from: 0, to: start, color: '#5b6475', total: true, unit: '' }];
-    [['Down payment', 'Down', down, '#257de0'], ['Closing costs', 'Closing', d.c.closingCosts, '#f47230'], ['Emergency reserve', 'Reserve', d.c.reserve, '#00b894']].forEach(function (x) {
+    [['Down payment', 'Down', down, '#257de0'], ['Closing costs', 'Closing', d.c.closingCosts, '#f47230'], ['Keep in reserve (recommended)', 'Reserve', d.c.reserve, '#00b894']].forEach(function (x) {
       steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: x[3], unit: '' }); cur -= x[2];
     });
     if (have != null) steps.push({ label: 'Left over', short: 'Left over', from: 0, to: Math.max(0, cur), color: '#9aa1ad', total: true, unit: '', limit: comfyBind(d).kind === 'cash' });
@@ -228,7 +228,7 @@
     if (have != null) rows.push(['Your savings', usd(have)]);
     rows.push(['Down payment', m + usd(down)]);
     rows.push(['Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)', m + usd(d.c.closingCosts)]);
-    rows.push(['Emergency reserve (' + d.i.reserveMonths + ' mo)' + tag('?', 'Months of essential spending: living expenses, debts and housing.'), m + usd(d.c.reserve)]);
+    rows.push(['Keep in reserve, ' + d.i.reserveMonths + ' mo' + tag('recommended', 'Our safety-net suggestion, not a lender requirement: months of essential spending (living expenses, debts and housing) left in the bank.'), m + usd(d.c.reserve)]);
     var cashBinds = comfyBind(d).kind === 'cash';
     rows.push(cls(have != null ? ['Left over', (cashBinds ? TAG_LIMIT : '') + usd(have - d.c.cashNeeded)] : ['Cash needed', usd(d.c.cashNeeded)], 'total'));
     table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.'

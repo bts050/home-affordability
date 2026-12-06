@@ -148,12 +148,13 @@
         <div id="pmiField" hidden>
           <label class="field" for="pmiPct"><span>Your PMI rate / yr</span><span class="pct"><input id="pmiPct" inputmode="decimal" placeholder=""></span></label>
         </div>
-        <p class="group-label">Cash at purchase</p>
-        <div class="row">
-          <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
-          <label class="field" for="reserveMonths"><span>Emergency reserve<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Months of essential spending (living costs, debts and the new house payment) you keep in the bank after buying.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
-        </div>
+        <p class="group-label">Cash to close</p>
+        <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
         <p class="using" id="cashUsing"></p>
+        <p class="group-label">Cash to keep after you move in <span class="tag">Recommended</span></p>
+        <label class="field" for="reserveMonths"><span>Emergency reserve<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Months of essential spending (living costs, debts and the new house payment) left in the bank after you buy, for a job loss or a big repair.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span>
+          <small>Our safety-net suggestion, not a lender requirement. Set to 0 to skip it.</small></label>
+        <div class="math" id="cashMath"></div>
         <details class="adv">
           <summary>Lender rules (bank max only)</summary>
           <div class="row">

@@ -176,6 +176,9 @@
       lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the comfortable home costs ' + usd(c.costs.total - rent) +
         ' more a month. Try setting that difference aside for a few months before you buy.');
     }
+    if (c.price > 0 && /cash/.test(c.limitedBy) && i.reserveMonths > 0) {
+      lines.push('<strong>Your price is capped partly by the ' + i.reserveMonths + '-month safety net</strong> (' + usd(c.reserve) + ' kept in the bank). It\'s our suggestion, not a requirement: lower it in tab 4 if you\'re comfortable with less.');
+    }
     $('whatIf').innerHTML = lines.map(function (l) { return '<li>' + l + '</li>'; }).join('');
 
     var du = i.defaultsUsed, assumed = [];
@@ -321,8 +324,21 @@
     setHTML('pmiUsing', pmiLine);
     $('pmiField').hidden = !(showPmi || pmiTyped);
     setHTML('cashUsing', i.cashSavings != null
-      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings from tab 1. Down payment, closing costs and reserve must all fit in it.'
+      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings from tab 1. Your ' + usd(i.down) + ' down payment (set in tab 1) and closing costs come out of it.'
       : '<b>No savings entered</b>, so these aren\'t checked.' + linkBtn('goto', 'Add savings in tab 1', ' data-tab="tab-you"'));
+    var cm = '';
+    if (cf && cf.price > 0) {
+      var resLabel = 'Reserve target (' + i.reserveMonths + ' mo)';
+      if (i.cashSavings != null) {
+        var left = i.cashSavings - i.down - cf.closingCosts;
+        cm = line('Savings', usd(i.cashSavings)) + line('− Down payment (tab 1)', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +
+          line('Left after closing', usd(left), 'tot') + line(resLabel, usd(cf.reserve), 'sub');
+      } else {
+        cm = line('Down payment (tab 1)', usd(i.down)) + line('+ Closing costs', usd(cf.closingCosts)) +
+          line('Cash to close', usd(i.down + cf.closingCosts), 'tot') + line(resLabel, usd(cf.reserve), 'sub');
+      }
+    }
+    setHTML('cashMath', cm);
   }
 
   document.querySelectorAll('[data-th]').forEach(function (b) {
