@@ -93,12 +93,14 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 
 .site-footer { max-width: 1240px; margin: 0 auto; padding: 8px 20px 32px; color: var(--muted); font-size: 0.8rem; }
 
-.intro { margin-top: 0; }
-.intro h2 { margin: 0 0 8px; font-size: 1.05rem; }
-.intro ol { margin: 0 0 10px; padding-left: 20px; }
-.intro li { margin-bottom: 6px; }
-.intro .example { background: var(--comfy-soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
-.intro .start { margin: 0; color: var(--muted); font-size: 0.88rem; }
+/* Empty state: the real layout, drawn from an example, in grey with no numbers. Fades to colour once income is typed. */
+.start-pill { margin: 0 0 12px; }
+.start-pill > span { display: inline-block; background: var(--comfy-soft); border: 1px solid var(--comfy-line, #c8d9ef); border-radius: 999px; padding: 6px 14px; font-size: 0.92rem; }
+.start-pill .muted { color: var(--muted); margin-left: 4px; }
+.results .headline, .results #details .grid, .results .details-head { transition: filter .45s ease, opacity .45s ease; }
+.results.preview .headline, .results.preview #details .grid, .results.preview .details-head { filter: grayscale(1); opacity: .78; }
+.results.preview .card.comfy { background: linear-gradient(135deg, #8c96a3, #6d7784); box-shadow: 0 8px 20px rgba(60,70,85,.18); }
+.results.preview details.assumptions { display: none; }
 .assume { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: #fdf6e7; border: 1px solid #f1dfb5; font-size: 0.88rem; }
 .suggest { margin: 14px 2px 0; padding: 10px 12px; border-radius: 8px; background: var(--comfy-soft); border: 1px solid #b7e0d9; font-size: 0.9rem; }
 .note-btn { margin-left: 4px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--comfy, #0f766e); background: #fff; color: var(--comfy, #0f766e); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }

@@ -254,6 +254,15 @@
     var host = card.querySelector('.card-body');
     host.innerHTML = '';
     VIEWS[card.dataset.card][card.dataset.view || 'chart'](host, last);
+    if (last.placeholder) blankNumbers(host);
+  }
+  // Empty-state preview: keep the shapes, drop every number so nothing reads as an answer.
+  var MONEY = /[−-]?\$[\d,.]+k?(\/mo)?/g;
+  function blankNumbers(host) {
+    [].forEach.call(host.querySelectorAll('svg text, svg title'), function (t) { if (/\$/.test(t.textContent)) t.remove(); });
+    [].forEach.call(host.querySelectorAll('svg[aria-label]'), function (s) { s.setAttribute('aria-label', 'Example chart. Enter your income to see your numbers.'); });
+    var w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (MONEY.test(n.nodeValue)) { MONEY.lastIndex = 0; n.nodeValue = n.nodeValue.replace(MONEY, '—'); } MONEY.lastIndex = 0; }
   }
   function renderAll() { document.querySelectorAll('[data-card]').forEach(renderCard); }
 

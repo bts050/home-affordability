@@ -112,29 +112,28 @@
 
   // Example for the empty state, computed with the same engine and defaults.
   var EXAMPLE = { income: 100000, down: 40000, debts: 300, state: 'OH', filing: 'single', years: 30, incomePeriod: 'year' };
-  function exampleText() {
-    SRC = EXAMPLE;
-    try {
-      var r = A.calculate(resolveInputs());
-      return 'Example: a single buyer in Ohio earning $100,000 with $40,000 down and $300/mo of debts. ' +
-        'A lender would likely approve about <strong>' + usdK(r.bankMax.price) + '</strong>. ' +
-        'Their take-home pay comfortably carries about <strong>' + usdK(r.comfortable.price) + '</strong>.';
-    } finally { SRC = null; }
-  }
-
   function render() {
     var i = resolveInputs();
     var empty = !i.grossAnnual;
+    var results = document.querySelector('.results');
     $('intro').hidden = !empty;
-    document.querySelector('.headline').hidden = empty;
-    $('details').hidden = empty;
+    results.classList.toggle('preview', empty);
     $('gapText').hidden = empty;
     $('whatIf').hidden = empty;
     guide(i, empty ? null : A.calculate(i));
     if (empty) {
+      // Preview: the real layout drawn from an example buyer, in grey, with every number blanked.
       $('assumeNote').hidden = true; $('suggestNote').hidden = true;
       $('notes').innerHTML = '';
-      $('example').innerHTML = exampleText();
+      var ei;
+      SRC = EXAMPLE;
+      try { ei = resolveInputs(); } finally { SRC = null; }
+      var er = A.calculate(ei);
+      $('bankPrice').textContent = '—';
+      $('comfyPrice').textContent = '—';
+      $('bankSub').textContent = 'What a lender would likely approve, from your income before tax.';
+      $('comfySub').textContent = 'What your take-home pay can carry after spending, debts and savings.';
+      window.Charts.update({ i: ei, r: er, b: er.bankMax, c: er.comfortable, rent: null, calculate: A.calculate, placeholder: true });
       return;
     }
 
