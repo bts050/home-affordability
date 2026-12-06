@@ -315,7 +315,7 @@
 
     // 4 · Loan: rate source, PMI in words, whether cash is checked.
     setHTML('rateUsing', i.rateTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use the national average', ' data-clear="rate"')
-      : '<b>Using:</b> national 30-year average (Freddie Mac, week of Dec 3, 2026). Type your quote to replace it.');
+      : '<b>Using:</b> national 30-year average (Freddie Mac, week of Dec 3, 2026), not adjusted for credit score. Type your quote to replace it.');
     var pmiTyped = num('pmiPct') != null, pmiLine;
     if (pmiTyped) pmiLine = '<b>Using:</b> your rate of ' + pct(i.pmiRate * 100) + ' a year (under 20% down). Credit score is ignored.' + linkBtn('clear', 'Use credit score', ' data-clear="pmiPct"');
     else if (cf && cf.price > 0 && !cf.costs.pmiApplies) pmiLine = '<b>Using:</b> none. You\'re putting 20% or more down. Under 20%, it\'s set by your credit score.' + linkBtn('show-pmi', 'Enter my rate');
@@ -324,11 +324,11 @@
     setHTML('pmiUsing', pmiLine);
     $('pmiField').hidden = !(showPmi || pmiTyped);
     setHTML('cashUsing', i.cashSavings != null
-      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings from tab 1. Your ' + usd(i.down) + ' down payment (set in tab 1) and closing costs come out of it.'
+      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings and ' + usd(i.down) + ' down payment from tab 1.'
       : '<b>No savings entered</b>, so these aren\'t checked.' + linkBtn('goto', 'Add savings in tab 1', ' data-tab="tab-you"'));
     var cm = '';
     if (cf && cf.price > 0) {
-      var resLabel = 'Reserve target (' + i.reserveMonths + ' mo)';
+      var resLabel = 'Reserve to keep (' + i.reserveMonths + ' mo, recommended)';
       if (i.cashSavings != null) {
         var left = i.cashSavings - i.down - cf.closingCosts;
         cm = line('Savings', usd(i.cashSavings)) + line('− Down payment (tab 1)', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +

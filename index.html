@@ -56,7 +56,7 @@
         </label>
         <p class="using" id="zipHint" aria-live="polite"></p>
         <label class="field" for="state" id="stateWrap"><span>State</span><select id="state"></select></label>
-        <p class="hint">That's all you need for an answer. Tabs 2–4 let you fine-tune.</p>
+        <p class="hint">That's all you need for an answer. Tabs 2–4 let you fine-tune; blank fields use the grey defaults.</p>
       </div>
 
       <!-- 2 · Budget -->
@@ -102,9 +102,8 @@
           </div>
         </div>
         <label class="field" for="rent">
-          <span>Rent you pay now <span class="opt">optional</span></span>
+          <span>Rent you pay now <span class="opt">optional, for comparison only</span></span>
           <span class="money"><input id="rent" inputmode="decimal" placeholder=""></span>
-          <small>Only for comparison. Doesn't change the price.</small>
         </label>
       </div>
 
@@ -124,8 +123,13 @@
       <!-- 4 · Loan -->
       <div class="tabpane" role="tabpanel" id="pane-loan" aria-labelledby="tab-loan" hidden>
         <p class="q">What will the loan and closing take?</p>
+        <div class="row">
+          <label class="field" for="rate"><span>Interest rate<button type="button" class="tip" aria-label="About interest rate" data-tip="Yearly rate on the loan. We use the national weekly average; a lender's quote for you may be higher or lower.">?</button></span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
+          <label class="field" for="years"><span>Term<button type="button" class="tip" aria-label="About term" data-tip="Years to pay off the loan. Shorter terms cost more each month but much less interest overall.">?</button></span><select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
+        </div>
+        <p class="using" id="rateUsing"></p>
         <label class="field" for="score">
-          <span>Credit score<button type="button" class="tip" aria-label="About credit score" data-tip="Your FICO score range. Here it sets mortgage insurance only. Lenders also price your rate by score, so enter your own quoted rate if you have one.">?</button></span>
+          <span>Mortgage insurance (PMI): credit score<button type="button" class="tip" aria-label="About PMI and credit score" data-tip="PMI protects the lender when you put less than 20% down; you pay it monthly until you reach about 20% equity. Here your credit score sets the PMI rate only. Lenders also price your interest rate by score, so enter your own quoted rate if you have one.">?</button></span>
           <select id="score">
             <option value="760+">760 or higher</option>
             <option value="740-759">740–759</option>
@@ -136,24 +140,24 @@
             <option value="640-659">640–659</option>
             <option value="620-639">620–639</option>
           </select>
-          <small>Sets mortgage insurance only. Your rate isn't adjusted.</small>
         </label>
-        <div class="row">
-          <label class="field" for="rate"><span>Interest rate<button type="button" class="tip" aria-label="About interest rate" data-tip="Yearly rate on the loan. We use the national weekly average; a lender's quote for you may be higher or lower.">?</button></span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
-          <label class="field" for="years"><span>Term<button type="button" class="tip" aria-label="About term" data-tip="Years to pay off the loan. Shorter terms cost more each month but much less interest overall.">?</button></span><select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
-        </div>
-        <p class="using" id="rateUsing"></p>
-        <p class="field-label">Mortgage insurance (PMI)<button type="button" class="tip" aria-label="About PMI" data-tip="Insurance that protects the lender when you put less than 20% down. You pay it monthly until you reach about 20% equity.">?</button></p>
         <p class="using" id="pmiUsing"></p>
         <div id="pmiField" hidden>
           <label class="field" for="pmiPct"><span>Your PMI rate / yr</span><span class="pct"><input id="pmiPct" inputmode="decimal" placeholder=""></span></label>
         </div>
-        <p class="group-label">Cash to close</p>
-        <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
+        <div class="row cash-split">
+          <div>
+            <p class="group-label">Cash to close</p>
+            <p class="sub-label">Paid when you buy</p>
+            <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
+          </div>
+          <div class="keep">
+            <p class="group-label">Cash to keep</p>
+            <p class="sub-label">Suggested, optional</p>
+            <label class="field" for="reserveMonths"><span>Reserve<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Our safety-net suggestion, not a lender requirement: months of essential spending (living costs, debts and the new house payment) left in the bank after you buy. Set to 0 to skip it.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
+          </div>
+        </div>
         <p class="using" id="cashUsing"></p>
-        <p class="group-label">Cash to keep after you move in <span class="tag">Recommended</span></p>
-        <label class="field" for="reserveMonths"><span>Emergency reserve<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Months of essential spending (living costs, debts and the new house payment) left in the bank after you buy, for a job loss or a big repair.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span>
-          <small>Our safety-net suggestion, not a lender requirement. Set to 0 to skip it.</small></label>
         <div class="math" id="cashMath"></div>
         <details class="adv">
           <summary>Lender rules (bank max only)</summary>
@@ -164,7 +168,6 @@
           <p class="hint">These only change <b>Bank max</b>.</p>
         </details>
       </div>
-      <p class="hint tab-hint">Blank fields use the default shown in grey.</p>
     </form>
 
     <section class="results" aria-live="polite">
