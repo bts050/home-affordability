@@ -37,7 +37,7 @@
 :root .card.comfy { border: 0; background: linear-gradient(135deg, var(--comfy-light) 0%, var(--comfy-dark) 100%); box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 10px 24px var(--comfy-glow); }
 :root .card.comfy h2, :root .card.comfy .price, :root .card.comfy .sub { color: #fff; }
 :root .card.comfy .sub { opacity: .9; }
-:root .input-tabs [role="tab"] { font-weight: 500; font-size: .84rem; }
+:root .input-tabs [role="tab"] { font-weight: 500; font-size: .84rem; padding: 8px 6px; flex: 1 1 auto; }
 :root .input-tabs [role="tab"][aria-selected="true"] { color: var(--comfy); border-bottom-color: var(--comfy); }
 :root input, :root select { border-radius: 4px; padding: 8px 10px; font-size: .95rem; }
 :root .field { margin-bottom: 10px; }

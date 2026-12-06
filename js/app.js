@@ -199,7 +199,7 @@
         : 'Take-home pay entered by you.',
       'Location: ' + (i.county ? i.county + ' (property tax is the county average)' : i.state ? D.STATE_NAMES[i.state] + ' (state averages)' : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
-        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in the Loan tab.'
+        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in tab 4 (Loan &amp; cash).'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
       'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
@@ -321,8 +321,8 @@
     setHTML('pmiUsing', pmiLine);
     $('pmiField').hidden = !(showPmi || pmiTyped);
     setHTML('cashUsing', i.cashSavings != null
-      ? '<b>Checked against</b> your ' + usd(i.cashSavings) + ' savings (tab 1).'
-      : '<b>Not checked:</b> add your savings in tab 1 to make sure these fit.' + linkBtn('goto', 'Go to tab 1', ' data-tab="tab-you"'));
+      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings from tab 1. Down payment, closing costs and reserve must all fit in it.'
+      : '<b>No savings entered</b>, so these aren\'t checked.' + linkBtn('goto', 'Add savings in tab 1', ' data-tab="tab-you"'));
   }
 
   document.querySelectorAll('[data-th]').forEach(function (b) {
