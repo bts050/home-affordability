@@ -160,3 +160,34 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 }
 
 [hidden] { display: none !important; }
+
+/* ---------- Guided inputs: question headers, path picker, "Using:" lines, running sums, tips ---------- */
+.q { font-size: 1.02rem; font-weight: 600; margin: 2px 0 12px; }
+.field-label { display: block; font-size: 0.88rem; font-weight: 550; margin: 0 0 6px; }
+.tip {
+  position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 5px; padding: 0;
+  border: 0; border-radius: 50%; background: #e4e8ee; color: #56606d; font: 700 0.68rem/1 inherit; cursor: help; vertical-align: 1px;
+}
+.tip:hover, .tip:focus { background: var(--comfy); color: #fff; outline: none; }
+.tip::after {
+  content: attr(data-tip); position: absolute; z-index: 30; left: -8px; top: calc(100% + 7px); width: 250px;
+  padding: 8px 10px; border-radius: 6px; background: #16202c; color: #fff; font-size: 0.8rem; font-weight: 400; line-height: 1.4;
+  text-align: left; white-space: normal; pointer-events: none; box-shadow: 0 6px 18px rgba(16,24,40,.25); opacity: 0; visibility: hidden; transition: opacity .12s;
+}
+.tip:hover::after, .tip:focus::after { opacity: 1; visibility: visible; }
+.row > .field:last-child .tip::after { left: auto; right: -8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.seg button { font: inherit; font-size: 0.84rem; padding: 8px 6px; border: 0; background: #fff; color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--comfy); color: #fff; font-weight: 600; }
+.using { background: var(--comfy-soft); border: 1px solid var(--comfy-line, #c8d9ef); border-radius: 6px; padding: 7px 9px; font-size: 0.8rem; margin: -6px 0 12px; }
+.using:empty { display: none; }
+.using b { font-weight: 600; }
+.linkbtn { font: inherit; font-weight: 600; color: var(--comfy); background: none; border: 0; padding: 0; margin-left: 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.math { font-variant-numeric: tabular-nums; font-size: 0.82rem; border-top: 1px dashed var(--line); padding-top: 8px; margin: 2px 0 12px; }
+.math:empty { display: none; }
+.math div { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0; }
+.math .tot { font-weight: 700; border-top: 1px solid var(--ink); margin-top: 3px; padding-top: 3px; }
+.math .sub { color: var(--muted); }
+details.adv { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+details.adv summary { font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px; }

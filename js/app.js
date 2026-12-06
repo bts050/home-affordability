@@ -53,6 +53,7 @@
     var county = SRC ? null : countyFor($('zip').value);
     if (county && county.state !== st) county = null;
     if (county) taxDefault = county.rate;
+    var taxSource = num('taxPct') != null ? 'you' : county ? 'county' : st ? 'state' : 'us';
     var insDefault = st ? D.insurancePct(st) : US.ins;
 
     var est = A.estimateTakeHome({
@@ -61,7 +62,7 @@
       healthMonthly: pick(num('health'), DEF.health),
       stateTaxPct: pick(num('stateTaxPct'), stateTaxDefault)
     }, D);
-    var takeHomeEntered = num('takeHome');
+    var takeHomeEntered = (SRC || thMode !== 'known') ? null : num('takeHome');
     var takeHome = pick(takeHomeEntered, Math.max(0, est.monthly));
 
     var dNon = takeHome * DEF.nonHousingShare, dSave = takeHome * DEF.savingsShare, dBuf = takeHome * DEF.bufferShare;
@@ -78,7 +79,8 @@
     }
 
     var i = {
-      state: st, county: county ? county.name : '', filing: filing, grossAnnual: grossAnnual,
+      state: st, county: county ? county.name : '', taxSource: taxSource, filing: filing,
+      insTyped: num('insPct') != null, stateTaxTyped: num('stateTaxPct') != null, rateTyped: num('rate') != null, grossAnnual: grossAnnual,
       takeHome: takeHome, takeHomeEstimated: takeHomeEntered == null, estimate: est,
       debts: pick(num('debts'), 0),
       down: pick(num('down'), 0),
@@ -128,6 +130,7 @@
     $('details').hidden = empty;
     $('gapText').hidden = empty;
     $('whatIf').hidden = empty;
+    guide(i, empty ? null : A.calculate(i));
     if (empty) {
       $('assumeNote').hidden = true; $('suggestNote').hidden = true;
       $('notes').innerHTML = '';
@@ -182,7 +185,7 @@
     $('assumeNote').hidden = !assumed.length;
     $('assumeNote').innerHTML = assumed.length
       ? '<strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
-        (du.nonHousing ? 'Enter your real monthly spending in the Spending tab for a number you can rely on.' : 'Change these in the Spending tab.')
+        (du.nonHousing ? 'Enter your real monthly spending in tab 2 (Budget) for a number you can rely on.' : 'Change these in tab 2 (Budget).')
       : '';
 
     $('notes').innerHTML = c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
@@ -231,20 +234,110 @@
     return null;
   }
   function zipChanged(keepState) {
-    var zip = $('zip').value.replace(/\D/g, ''), hint = $('zipHint');
+    var zip = $('zip').value.replace(/\D/g, '');
     var st = keepState === true ? null : D.zipToState(zip);
     if (st) stateSel.value = st;
     if (zip.length === 5 && countyState === 'idle') loadCounties();
-    var c = countyFor(zip);
-    if (zip.length < 5) hint.textContent = 'A ZIP code sets your county\'s property tax rate.';
-    else if (countyState === 'loading') hint.textContent = 'Looking up your county…';
-    else if (c && c.state === stateSel.value) hint.textContent = 'Property tax: ' + c.name + ' average, ' + pct(c.rate) + ' of home value a year.';
-    else if (c) hint.textContent = 'That ZIP is in ' + c.name + ', not the state selected. Using the state average.';
-    else hint.textContent = 'County not found for that ZIP. Using the state average property tax.';
     render();
   }
   $('zip').addEventListener('input', function () { zipChanged(); });
   stateSel.addEventListener('change', function () { zipChanged(true); });
+
+  // ---------- Guided inputs: "Using:" lines, running sums, path picker ----------
+  var thMode = 'estimate', showState = false, showSpend = false, showPmi = false;
+  var linkBtn = function (act, label, extra) { return ' <button type="button" class="linkbtn" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
+  function line(label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><span>' + label + '</span><span>' + value + '</span></div>'; }
+
+  // Rewrite only on change: a blur-triggered re-render must not swap a link out from under a click.
+  function setHTML(id, html) { var el = $(id); if (el.innerHTML !== html) el.innerHTML = html; }
+  function guide(i, r) {
+    // 1 · You: where the location numbers come from.
+    var zip = $('zip').value.replace(/\D/g, ''), c = countyFor(zip), st = stateSel.value, zipLine;
+    var countyOk = c && c.state === st;
+    if (zip.length < 5) zipLine = st ? '<b>Using:</b> ' + D.STATE_NAMES[st] + ' averages.' : '<b>Using:</b> US averages. Add a ZIP for your county\'s property tax.';
+    else if (countyState === 'loading' || countyState === 'idle') zipLine = 'Looking up your county…';
+    else if (countyOk) zipLine = '<b>Using:</b> ' + c.name + linkBtn('show-state', 'Change state');
+    else if (c) zipLine = 'That ZIP is in ' + c.name + ', not ' + (D.STATE_NAMES[st] || 'the state selected') + '. <b>Using:</b> ' + (D.STATE_NAMES[st] || 'US') + ' averages.';
+    else zipLine = 'County not found for that ZIP. <b>Using:</b> ' + (D.STATE_NAMES[st] || 'US') + ' averages.';
+    setHTML('zipHint', zipLine);
+    $('stateWrap').hidden = zip.length === 5 && countyOk && !showState;
+
+    // 2 · Budget: path picker and the running sum.
+    document.querySelectorAll('[data-th]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === thMode)); });
+    $('thKnown').hidden = thMode !== 'known';
+    $('thEstimate').hidden = thMode === 'known';
+    setHTML('stateTaxUsing', i.stateTaxTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use ours', ' data-clear="stateTaxPct"')
+      : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + ' flat rate (rough).');
+    var e = i.estimate.parts, math = '';
+    if (i.grossAnnual) {
+      if (thMode === 'estimate') {
+        math += line('Pay per month', usd(e.gross / 12));
+        math += line('− Federal income tax', usd(e.federal / 12));
+        math += line('− Social Security &amp; Medicare', usd((e.socialSecurity + e.medicare) / 12));
+        math += line('− State + local tax', usd(e.state / 12));
+        math += line('− 401(k) and health insurance', usd((e.k401 + e.health) / 12));
+        math += line('Take-home (estimated)', usd(i.takeHome), 'tot');
+      } else {
+        math += line(num('takeHome') == null ? 'Take-home: enter it above' : 'Take-home (yours)', usd(i.takeHome), 'tot');
+      }
+      math += line('− Living expenses', usd(i.nonHousing));
+      math += line('− Debt payments (tab 1)', usd(i.debts));
+      math += line('− Savings beyond 401(k)', usd(i.savingsGoal));
+      math += line('− Cushion', usd(i.buffer));
+      math += line('Housing budget', usd(Math.max(0, i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer)), 'tot');
+    }
+    setHTML('budgetMath', math);
+    var du = i.defaultsUsed, mine = [], rule = [];
+    [['nonHousing', 'living (50%)', 'living expenses'], ['savingsGoal', 'savings (10%)', 'savings'], ['buffer', 'cushion (5%)', 'cushion']].forEach(function (x) {
+      (du[x[0]] ? rule : mine).push(du[x[0]] ? x[1] : x[2]);
+    });
+    var open = showSpend || mine.length > 0;
+    $('spendFields').hidden = !open;
+    setHTML('spendUsing', !rule.length ? '<b>Using:</b> your own spending numbers.'
+      : '<b>Using:</b> rule of thumb for ' + rule.join(', ') + ' of take-home' + (mine.length ? '; your ' + mine.join(' and ') : '') + '.' +
+        (open ? '' : linkBtn('show-spend', 'Enter my own')));
+
+    // 3 · Home: where tax and insurance come from, and what they add at the comfortable price.
+    var taxFrom = { county: (i.county || '') + ' average', state: (D.STATE_NAMES[i.state] || '') + ' average', us: 'US average' }[i.taxSource];
+    setHTML('taxUsing', i.taxSource === 'you' ? '<b>Using:</b> your rate, so your ZIP and state are ignored here.' + linkBtn('clear', 'Use the average', ' data-clear="taxPct"')
+      : '<b>Using:</b> ' + taxFrom + '. Type a rate to replace it.');
+    setHTML('insUsing', i.insTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use the average', ' data-clear="insPct"')
+      : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] : 'US') + ' average. Type a rate to replace it.');
+    var cf = r && r.comfortable;
+    setHTML('homeMath', cf && cf.price > 0
+      ? line('At the comfortable price (' + usdK(cf.price) + '):', '', 'sub') +
+        line('Property tax', usd(cf.costs.propertyTax)) + line('Insurance', usd(cf.costs.insurance)) + line('HOA', usd(cf.costs.hoa)) + line('Maintenance', usd(cf.costs.maintenance)) +
+        line('Owning costs per month', usd(cf.costs.propertyTax + cf.costs.insurance + cf.costs.hoa + cf.costs.maintenance), 'tot')
+      : '');
+
+    // 4 · Loan: rate source, PMI in words, whether cash is checked.
+    setHTML('rateUsing', i.rateTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use the national average', ' data-clear="rate"')
+      : '<b>Using:</b> national 30-year average (Freddie Mac, week of Dec 3, 2026). Type your quote to replace it.');
+    var pmiTyped = num('pmiPct') != null, pmiLine;
+    if (pmiTyped) pmiLine = '<b>Using:</b> your rate of ' + pct(i.pmiRate * 100) + ' a year (under 20% down). Credit score is ignored.' + linkBtn('clear', 'Use credit score', ' data-clear="pmiPct"');
+    else if (cf && cf.price > 0 && !cf.costs.pmiApplies) pmiLine = '<b>Using:</b> none. You\'re putting 20% or more down. Under 20%, it\'s set by your credit score.' + linkBtn('show-pmi', 'Enter my rate');
+    else if (cf && cf.price > 0) pmiLine = '<b>Using:</b> ' + pct(cf.costs.pmiRate * 100) + ' a year (about ' + usd(cf.costs.pmi) + '/mo), from your credit score and ' + pct(i.down / cf.price * 100, 1) + ' down.' + linkBtn('show-pmi', 'Enter my rate');
+    else pmiLine = '<b>Using:</b> your credit score and down payment. Applies only under 20% down.' + linkBtn('show-pmi', 'Enter my rate');
+    setHTML('pmiUsing', pmiLine);
+    $('pmiField').hidden = !(showPmi || pmiTyped);
+    setHTML('cashUsing', i.cashSavings != null
+      ? '<b>Checked against</b> your ' + usd(i.cashSavings) + ' savings (tab 1).'
+      : '<b>Not checked:</b> add your savings in tab 1 to make sure these fit.' + linkBtn('goto', 'Go to tab 1', ' data-tab="tab-you"'));
+  }
+
+  document.querySelectorAll('[data-th]').forEach(function (b) {
+    b.addEventListener('click', function () { thMode = b.dataset.th; render(); if (thMode === 'known') $('takeHome').focus(); });
+  });
+  $('calc').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.linkbtn');
+    if (!b) return;
+    var act = b.dataset.act;
+    if (act === 'show-state') { showState = true; render(); stateSel.focus(); return; }
+    if (act === 'show-spend') { showSpend = true; render(); $('nonHousing').focus(); return; }
+    if (act === 'show-pmi') { showPmi = true; render(); $('pmiPct').focus(); return; }
+    if (act === 'clear') { $(b.dataset.clear).value = ''; if (b.dataset.clear === 'pmiPct') showPmi = false; render(); return; }
+    if (act === 'goto') { selectTab($(b.dataset.tab), true); }
+  });
 
   // Suggested down payment: offered with a button, applied only when clicked, and undoable.
   var applied = null;     // { down, price } the user had before applying, or null
