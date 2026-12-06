@@ -30,7 +30,7 @@ html.embed .site-header { display: none; }
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-.inputs { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+.inputs { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; overflow-x: hidden; }
 @media (max-width: 800px) { .inputs { position: static; max-height: none; } }
 
 fieldset { border: 0; padding: 0; margin: 0 0 14px; }
@@ -169,13 +169,11 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
   border: 0; border-radius: 50%; background: #e4e8ee; color: #56606d; font: 700 0.68rem/1 inherit; cursor: help; vertical-align: 1px;
 }
 .tip:hover, .tip:focus { background: var(--comfy); color: #fff; outline: none; }
-.tip::after {
-  content: attr(data-tip); position: absolute; z-index: 30; left: -8px; top: calc(100% + 7px); width: 250px;
-  padding: 8px 10px; border-radius: 6px; background: #16202c; color: #fff; font-size: 0.8rem; font-weight: 400; line-height: 1.4;
-  text-align: left; white-space: normal; pointer-events: none; box-shadow: 0 6px 18px rgba(16,24,40,.25); opacity: 0; visibility: hidden; transition: opacity .12s;
+/* Tip text lives in one fixed-position bubble (js/app.js), so it never widens or scrolls the input panel. */
+.tip-pop {
+  position: fixed; z-index: 50; max-width: 260px; padding: 8px 10px; border-radius: 6px; background: #16202c; color: #fff;
+  font-size: 0.8rem; line-height: 1.4; box-shadow: 0 6px 18px rgba(16,24,40,.25); pointer-events: none;
 }
-.tip:hover::after, .tip:focus::after { opacity: 1; visibility: visible; }
-.row > .field:last-child .tip::after { left: auto; right: -8px; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
 .seg button { font: inherit; font-size: 0.84rem; padding: 8px 6px; border: 0; background: #fff; color: var(--muted); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }

@@ -339,6 +339,29 @@
     if (act === 'goto') { selectTab($(b.dataset.tab), true); }
   });
 
+  // "?" tips: one shared bubble, fixed to the viewport and kept on screen.
+  var pop = document.createElement('div');
+  pop.className = 'tip-pop'; pop.id = 'tipPop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
+  document.body.appendChild(pop);
+  var tipOn = null;
+  function showTip(t) {
+    tipOn = t; pop.textContent = t.dataset.tip; pop.hidden = false; t.setAttribute('aria-describedby', 'tipPop');
+    var r = t.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = Math.max(8, Math.min(r.left - 10, window.innerWidth - w - 8));
+    var top = r.bottom + 8 + h > window.innerHeight ? r.top - h - 8 : r.bottom + 8;
+    pop.style.left = left + 'px'; pop.style.top = Math.max(8, top) + 'px';
+  }
+  function hideTip(t) { if (!t || t === tipOn) { pop.hidden = true; if (tipOn) tipOn.removeAttribute('aria-describedby'); tipOn = null; } }
+  [].forEach.call(document.querySelectorAll('.tip'), function (t) {
+    t.addEventListener('mouseenter', function () { showTip(t); });
+    t.addEventListener('mouseleave', function () { if (document.activeElement !== t) hideTip(t); });
+    t.addEventListener('focus', function () { showTip(t); });
+    t.addEventListener('blur', function () { hideTip(t); });
+    t.addEventListener('click', function (e) { e.preventDefault(); tipOn === t && !pop.hidden ? hideTip(t) : showTip(t); });
+    t.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(t); });
+  });
+  document.addEventListener('scroll', function () { hideTip(); }, true);
+
   // Suggested down payment: offered with a button, applied only when clicked, and undoable.
   var applied = null;     // { down, price } the user had before applying, or null
   var pendingDown = null; // the suggestion currently on offer
