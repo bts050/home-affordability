@@ -21,10 +21,28 @@
 .fold[open] .fold-t small { display: none; }
 .fold-body { padding: 4px 22px 14px; }
 .fold-body > .q { font-size: .82rem; color: var(--muted); font-weight: 500; margin: 0 0 10px; }
-.form-foot { margin: 0 -22px; padding: 10px 22px 6px; border-top: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+.basics .row .field > span:first-child { white-space: nowrap; }
+#zipHint { font-size: .8rem; }
+:root .inputs { padding-bottom: 0; }
+.fold:last-of-type { border-bottom: 0; }
+/* "More": the fields people rarely change, one click away. */
+.more { margin: 4px 0 2px; border-top: 1px dashed var(--line); }
+.more > summary { list-style: none; display: flex; gap: 6px; align-items: baseline; padding: 9px 0 4px; cursor: pointer; font-size: .82rem; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary b { color: var(--comfy); white-space: nowrap; }
+.more > summary b::after { content: " ▾"; }
+.more[open] > summary b::after { content: " ▴"; }
+.more > summary span { color: var(--muted); }
+.more[open] > summary span { display: none; }
+.more[open] > summary b { font-size: 0; }
+.more[open] > summary b::before { content: "Less"; font-size: .82rem; }
+.more[open] > summary b::after { font-size: .82rem; }
+.more-body { padding-top: 8px; }
+.result-line { display: flex; justify-content: space-between; margin: 2px 0 6px; padding: 8px 10px; border-radius: 6px; background: #f6f8fa; font-size: .86rem; }
+.result-line:empty { display: none; }
 
 /* Example numbers on first visit: a quiet tag on each field until the user changes it. */
-.field.is-example > span:first-child::after { content: "Example"; display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 99px; font-size: .68rem; font-weight: 600; line-height: 1.6; color: var(--comfy); background: var(--comfy-soft); vertical-align: 1px; }
+.field.is-example .money::after { content: "example"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 1px 7px; border-radius: 99px; font-size: .68rem; font-weight: 600; color: var(--comfy); background: var(--comfy-soft); pointer-events: none; }
 .field.is-example input { color: #6b7482; }
 .example-pill { margin: 0 0 12px; }
 .example-pill > span { display: inline-block; background: var(--comfy-soft); border: 1px solid var(--comfy-line); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
@@ -106,3 +124,5 @@
   :root .res .details-head { flex-wrap: wrap; }
   :root .res .details-head .view-toggle { margin: 6px 0 8px; }
 }
+.using .why-link { color: var(--comfy); text-decoration-color: var(--comfy-line); }
+:root .inputs .using { font-size: .8rem; padding: 6px 10px; margin-top: -4px; }

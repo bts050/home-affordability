@@ -339,7 +339,6 @@
     var bt = e.target.closest && e.target.closest('[data-jump]');
     if (!bt) return;
     var id = bt.dataset.jump, f = $(id);
-    if (id === 'nonHousing' || id === 'savingsGoal' || id === 'buffer') { showSpend = true; render(); }
     // Open every folded section around the field (Budget / Home costs / Loan & cash, and Lender rules).
     for (var d = f.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
     var field = f.closest('.field') || f;
@@ -349,7 +348,7 @@
   });
 
   // ---------- Guided inputs: "Using:" lines, running sums, path picker ----------
-  var thMode = 'estimate', showState = false, showSpend = false, showPmi = false;
+  var thMode = 'estimate', showPmi = false;
   var linkBtn = function (act, label, extra) { return ' <button type="button" class="linkbtn" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
   function line(label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><span>' + label + '</span><span>' + value + '</span></div>'; }
 
@@ -359,13 +358,12 @@
     // 1 · You: where the location numbers come from.
     var zip = $('zip').value.replace(/\D/g, ''), c = countyFor(zip), st = stateSel.value, zipLine;
     var countyOk = c && c.state === st;
-    if (zip.length < 5) zipLine = st ? '<b>Using:</b> ' + D.STATE_NAMES[st] + ' averages.' : '<b>Using:</b> US averages. Add a ZIP for your county\'s property tax.';
+    if (zip.length < 5) zipLine = st ? '<b>Using:</b> ' + D.STATE_NAMES[st] + ' averages. ' + jump('state', 'Change state') : '<b>Using:</b> US averages. Add a ZIP for your county\'s tax, or ' + jump('state', 'pick a state') + '.';
     else if (countyState === 'loading' || countyState === 'idle') zipLine = 'Looking up your county…';
-    else if (countyOk) zipLine = '<b>Using:</b> ' + c.name + linkBtn('show-state', 'Change state');
+    else if (countyOk) zipLine = '<b>Using:</b> ' + c.name + ' ' + jump('state', 'Change state');
     else if (c) zipLine = 'That ZIP is in ' + c.name + ', not ' + (D.STATE_NAMES[st] || 'the state selected') + '. <b>Using:</b> ' + (D.STATE_NAMES[st] || 'US') + ' averages.';
     else zipLine = 'County not found for that ZIP. <b>Using:</b> ' + (D.STATE_NAMES[st] || 'US') + ' averages.';
     setHTML('zipHint', zipLine);
-    $('stateWrap').hidden = zip.length === 5 && countyOk && !showState;
 
     // 2 · Budget: path picker and the running sum.
     document.querySelectorAll('[data-th]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === thMode)); });
@@ -392,15 +390,14 @@
       math += line('Housing budget', usd(Math.max(0, i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer)), 'tot');
     }
     setHTML('budgetMath', math);
+    setHTML('budgetLine', i.grossAnnual ? '<span>Housing budget</span><b>' + usd(Math.max(0, i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer)) + '/mo</b>' : '');
     var du = i.defaultsUsed, mine = [], rule = [];
     [['nonHousing', 'living (50%)', 'living expenses'], ['savingsGoal', 'savings (10%)', 'savings'], ['buffer', 'cushion (5%)', 'cushion']].forEach(function (x) {
       (du[x[0]] ? rule : mine).push(du[x[0]] ? x[1] : x[2]);
     });
-    var open = showSpend || mine.length > 0;
-    $('spendFields').hidden = !open;
     setHTML('spendUsing', !rule.length ? '<b>Using:</b> your own spending numbers.'
       : '<b>Using:</b> rule of thumb for ' + rule.join(', ') + ' of take-home' + (mine.length ? '; your ' + mine.join(' and ') : '') + '.' +
-        (open ? '' : linkBtn('show-spend', 'Enter my own')));
+        '');
 
     // 3 · Home: where tax and insurance come from, and what they add at the comfortable price.
     var taxFrom = { county: (i.county || '') + ' average', state: (D.STATE_NAMES[i.state] || '') + ' average', us: 'US average' }[i.taxSource];
@@ -450,8 +447,6 @@
     var b = e.target.closest && e.target.closest('.linkbtn');
     if (!b) return;
     var act = b.dataset.act;
-    if (act === 'show-state') { showState = true; render(); stateSel.focus(); return; }
-    if (act === 'show-spend') { showSpend = true; render(); $('nonHousing').focus(); return; }
     if (act === 'show-pmi') { showPmi = true; render(); $('pmiPct').focus(); return; }
     if (act === 'clear') { $(b.dataset.clear).value = ''; if (b.dataset.clear === 'pmiPct') showPmi = false; render(); return; }
   });
@@ -547,6 +542,13 @@
   });
   $('calc').addEventListener('input', function (e) {
     if (e.target.dataset && e.target.dataset.example) { setExampleTag(e.target, false); }
+  });
+
+  // One section open at a time. <details name="fold"> does this in current browsers; this covers older ones.
+  [].forEach.call(document.querySelectorAll('details.fold'), function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) [].forEach.call(document.querySelectorAll('details.fold[open]'), function (o) { if (o !== d) o.open = false; });
+    });
   });
 
   $('calc').addEventListener('input', render);
