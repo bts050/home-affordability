@@ -58,7 +58,9 @@
 
     var est = A.estimateTakeHome({
       grossAnnual: grossAnnual, filing: filing,
-      k401Pct: pick(num('k401Pct'), DEF.k401Pct),
+      // 401(k) as a share of gross (%) or a household monthly amount ($); blank = 5% either way.
+      k401Pct: k401Mode === 'pct' ? pick(num('k401Pct'), DEF.k401Pct) : DEF.k401Pct,
+      k401Monthly: k401Mode === 'usd' ? pick(num('k401Pct'), grossAnnual * DEF.k401Pct / 100 / 12) : null,
       healthMonthly: pick(num('health'), DEF.health),
       stateTaxPct: pick(num('stateTaxPct'), stateTaxDefault)
     }, D);
@@ -71,6 +73,7 @@
     if (!SRC) {
     $('takeHome').placeholder = grossAnnual ? Math.round(est.monthly).toLocaleString('en-US') + ' (estimated)' : '';
     $('stateTaxPct').placeholder = (+stateTaxDefault.toFixed(2)).toString();
+    $('k401Pct').placeholder = k401Mode === 'pct' ? String(DEF.k401Pct) : Math.round(grossAnnual * DEF.k401Pct / 100 / 12).toLocaleString('en-US');
     $('taxPct').placeholder = (+taxDefault.toFixed(2)).toString();
     $('insPct').placeholder = (+insDefault.toFixed(2)).toString();
     $('nonHousing').placeholder = Math.round(dNon).toLocaleString('en-US');
@@ -349,6 +352,23 @@
 
   // ---------- Guided inputs: "Using:" lines, running sums, path picker ----------
   var thMode = 'estimate', showPmi = false;
+  var k401Mode = 'pct'; // 'pct' of gross pay, or 'usd' a month for the household
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-k401]');
+    if (!b || b.dataset.k401 === k401Mode) return;
+    e.preventDefault();
+    // Convert a typed value so the answer doesn't jump when the unit changes.
+    var v = num('k401Pct'), gross = resolveInputs().grossAnnual, f = $('k401Pct');
+    if (v != null && gross > 0) {
+      f.value = b.dataset.k401 === 'usd' ? withCommas(String(Math.round(v / 100 * gross / 12))) : String(+(v * 12 / gross * 100).toFixed(1));
+    }
+    k401Mode = b.dataset.k401;
+    document.querySelectorAll('[data-k401]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $('k401Box').className = k401Mode === 'usd' ? 'money' : 'pct';
+    f.setAttribute('aria-label', k401Mode === 'usd' ? '401(k) dollars per month' : '401(k) percent of gross pay');
+    render();
+  });
+  $('k401Pct').addEventListener('input', function () { if (k401Mode === 'usd') { var el = this, out = withCommas(el.value); if (out !== el.value) el.value = out; } });
   var linkBtn = function (act, label, extra) { return ' <button type="button" class="linkbtn" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>'; };
   function line(label, value, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><span>' + label + '</span><span>' + value + '</span></div>'; }
 
@@ -369,6 +389,12 @@
     document.querySelectorAll('[data-th]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.th === thMode)); });
     $('thKnown').hidden = thMode !== 'known';
     $('thEstimate').hidden = thMode === 'known';
+    // Married filing jointly: one household figure for both earners' 401(k) and health plans.
+    var joint = i.filing === 'mfj';
+    $('k401Label').textContent = joint ? '401(k), both of you' : '401(k)';
+    $('healthLabel').textContent = joint ? 'Health insurance, both plans / mo' : 'Health ins. / mo';
+    $('payRow').classList.toggle('stack', joint);
+    $('jointHint').hidden = !joint;
     setHTML('stateTaxUsing', i.stateTaxTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use ours', ' data-clear="stateTaxPct"')
       : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + ' flat rate (rough).');
     var e = i.estimate.parts, math = '';

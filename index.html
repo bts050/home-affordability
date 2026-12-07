@@ -101,10 +101,11 @@
             <label class="field" for="stateTaxPct"><span>State + local tax<button type="button" class="tip" aria-label="About state income tax" data-tip="A flat rough rate for your state. Leave blank to use ours, or type your own if you know it.">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
           </div>
           <p class="using" id="stateTaxUsing"></p>
-          <div class="row">
-            <label class="field" for="k401Pct"><span>401(k)<button type="button" class="tip" aria-label="About 401(k)" data-tip="The share of gross pay you put into a 401(k) or similar plan. It comes out before you're paid.">?</button></span><span class="pct"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
-            <label class="field" for="health"><span>Health ins. / mo<button type="button" class="tip" aria-label="About health insurance" data-tip="What your paycheck pays for health, dental and vision coverage each month.">?</button></span><span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
+          <div class="row" id="payRow">
+            <label class="field" for="k401Pct"><span><span id="k401Label">401(k)</span><button type="button" class="tip" aria-label="About 401(k)" data-tip="What goes into a 401(k) or similar plan before you're paid: a share of gross pay (%) or a monthly amount ($). Two earners with different rates? Use $ and add both.">?</button><span class="unit-sw" role="group" aria-label="Enter 401(k) as"><button type="button" data-k401="pct" aria-pressed="true">%</button><button type="button" data-k401="usd" aria-pressed="false">$</button></span></span><span class="pct" id="k401Box"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
+            <label class="field" for="health"><span><span id="healthLabel">Health ins. / mo</span><button type="button" class="tip" aria-label="About health insurance" data-tip="What your paycheck pays for health, dental and vision coverage each month.">?</button></span><span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
           </div>
+          <p class="hint" id="jointHint" hidden>Add both paychecks' amounts. Different 401(k) rates? Switch to $.</p>
         </div>
         <div id="spendFields">
           <div class="row">

@@ -99,12 +99,13 @@
 
   // Rough annual take-home estimate. Approximate by design: one earner's payroll-tax treatment,
   // standard deduction, flat state rate. Health premiums treated as pre-tax (Section 125).
-  // in: { grossAnnual, filing: 'single'|'mfj', k401Pct, healthMonthly, stateTaxPct }
+  // in: { grossAnnual, filing: 'single'|'mfj', k401Pct, k401Monthly, healthMonthly, stateTaxPct }
+  // k401Monthly (a household dollar amount) wins over k401Pct when given; it can't exceed gross pay.
   function estimateTakeHome(i, data) {
     var fed = data.FEDERAL_2026[i.filing] || data.FEDERAL_2026.single;
     var pay = data.PAYROLL_2026;
     var gross = Math.max(0, i.grossAnnual || 0);
-    var k401 = gross * (i.k401Pct || 0) / 100;
+    var k401 = i.k401Monthly != null ? Math.min(gross, Math.max(0, i.k401Monthly) * 12) : gross * (i.k401Pct || 0) / 100;
     var health = Math.max(0, i.healthMonthly || 0) * 12;
 
     var fedTaxable = Math.max(0, gross - k401 - health - fed.standardDeduction);

@@ -126,3 +126,11 @@
 }
 .using .why-link { color: var(--comfy); text-decoration-color: var(--comfy-line); }
 :root .inputs .using { font-size: .8rem; padding: 6px 10px; margin-top: -4px; }
+/* 401(k) unit switch (% of gross or $ a month). */
+.unit-sw { display: inline-flex; margin-left: 8px; border: 1px solid #cfd6df; border-radius: 6px; overflow: hidden; vertical-align: 1px; }
+.unit-sw button { font: inherit; font-size: .72rem; font-weight: 600; line-height: 1; padding: 3px 7px; border: 0; background: #fff; color: var(--muted); cursor: pointer; }
+.unit-sw button + button { border-left: 1px solid #cfd6df; }
+.unit-sw button[aria-pressed="true"] { background: var(--comfy); color: #fff; }
+.unit-sw button:focus-visible { outline: 2px solid var(--comfy); outline-offset: -2px; }
+.row.stack { grid-template-columns: 1fr; gap: 0; }
+#jointHint { margin: -4px 0 10px; }
