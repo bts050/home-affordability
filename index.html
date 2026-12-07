@@ -50,6 +50,7 @@
           <label class="field" for="cashSavings">
             <span>Total savings<button type="button" class="tip" aria-label="About savings" data-tip="All the cash you could put toward buying, including the down payment. Leave out retirement accounts. We check it covers the down payment, closing costs and an emergency reserve.">?</button></span>
             <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
+            <small class="sale-note" id="saleNote"></small>
           </label>
         </div>
         <div class="row">
@@ -156,7 +157,7 @@
         <p class="using" id="rateUsing"></p>
         <label class="field" for="reserveMonths"><span>Cash to keep after you buy<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Our safety-net suggestion, not a lender requirement: months of essential spending (living costs, debts and the new house payment) left in the bank after you buy. Set to 0 to skip it.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
         <details class="more">
-          <summary><b>More</b> <span>PMI and credit score, closing costs, lender rules, the math</span></summary>
+          <summary><b>More</b> <span>cash from a home sale, PMI and credit score, closing costs, lender rules, the math</span></summary>
           <div class="more-body">
         <label class="field" for="score">
           <span>Mortgage insurance (PMI): credit score<button type="button" class="tip" aria-label="About PMI and credit score" data-tip="PMI protects the lender when you put less than 20% down; you pay it monthly until you reach about 20% equity. Here your credit score sets the PMI rate only. Lenders also price your interest rate by score, so enter your own quoted rate if you have one.">?</button></span>
@@ -175,6 +176,11 @@
         <div id="pmiField" hidden>
           <label class="field" for="pmiPct"><span>Your PMI rate / yr</span><span class="pct"><input id="pmiPct" inputmode="decimal" placeholder=""></span></label>
         </div>
+        <label class="field" for="saleCash">
+          <span>Cash from selling your current home <span class="opt">optional</span></span>
+          <span class="money"><input id="saleCash" inputmode="decimal" placeholder="0"></span>
+          <small class="hint">Use what you'd net after selling costs (often 6–8% of the sale price) and paying off your mortgage. We add it to your savings.</small>
+        </label>
         <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
         <p class="using" id="cashUsing"></p>
         <div class="math" id="cashMath"></div>

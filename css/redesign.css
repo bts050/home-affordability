@@ -134,3 +134,7 @@
 .unit-sw button:focus-visible { outline: 2px solid var(--comfy); outline-offset: -2px; }
 .row.stack { grid-template-columns: 1fr; gap: 0; }
 #jointHint { margin: -4px 0 10px; }
+
+/* Home-sale cash note under Total savings */
+.sale-note { display: block; white-space: nowrap; font-size: .78rem; color: var(--muted, #5b6475); margin-top: 4px; min-height: 1.1em; }
+.sale-note .why-link { font-size: inherit; padding: 0; color: var(--comfy); text-decoration-color: var(--comfy-line); }

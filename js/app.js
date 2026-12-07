@@ -46,6 +46,7 @@
     var incomeRaw = num('income') || 0;
     var grossAnnual = val('incomePeriod') === 'month' ? incomeRaw * 12 : incomeRaw;
     var filing = val('filing') || 'single';
+    var sav = num('cashSavings'), sale = Math.max(0, num('saleCash') || 0);
 
     var stateTaxDefault = st ? D.STATE_INCOME_TAX_PCT[st] : US.income;
     var taxDefault = st ? D.PROPERTY_TAX_PCT[st] : US.tax;
@@ -100,7 +101,8 @@
       pmiTiers: num('pmiPct') == null ? D.pmiTiersFor(val('score') || D.DEFAULT_SCORE) : null,
       score: val('score') || D.DEFAULT_SCORE,
       hoa: pick(num('hoa'), DEF.hoa),
-      cashSavings: num('cashSavings'),
+      cashSavings: (sav == null && !sale) ? null : (sav || 0) + sale,
+      savingsOnly: sav, saleCash: sale,
       closingRate: pick(num('closingPct'), DEF.closingPct) / 100,
       reserveMonths: pick(num('reserveMonths'), DEF.reserveMonths),
       frontDti: pick(num('frontDti'), DEF.frontDti) / 100,
@@ -289,10 +291,10 @@
     var half = i.reserveMonths > 1 ? Math.floor(i.reserveMonths / 2) : 0;
     if (/cash/.test(c.limitedBy)) {
       var after = i.cashSavings - i.down - c.closingCosts;
-      head = 'Why ' + usdK(c.price) + '? Your savings run out.';
+      head = 'Why ' + usdK(c.price) + '? Your ' + (i.saleCash ? 'cash runs' : 'savings run') + ' out.';
       body = i.reserveMonths > 0
         ? 'After ' + usd(i.down) + ' down and ' + usd(c.closingCosts) + ' closing costs, the ' + usd(after) + ' left is your ' + i.reserveMonths + '-month <b>Cash to keep</b> reserve.'
-        : 'Your ' + usd(i.cashSavings) + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs.';
+        : 'Your ' + usd(i.cashSavings) + (i.saleCash ? ' (savings plus home sale)' : '') + ' covers only the ' + usd(i.down) + ' down payment and ' + usd(c.closingCosts) + ' closing costs.';
       if (sg) {
         var sc = sg.result;
         best = fix('Put ' + usd(sg.down) + ' down instead', sc.price, null, null, 'Keeps your full ' + i.reserveMonths + '-month reserve.' + (sc.costs.pmiApplies ? ' Adds PMI of about ' + usd(sc.costs.pmi) + '/mo.' : ''));
@@ -448,15 +450,18 @@
     else pmiLine = '<b>Using:</b> your credit score and down payment. Applies only under 20% down.' + linkBtn('show-pmi', 'Enter my rate');
     setHTML('pmiUsing', pmiLine);
     $('pmiField').hidden = !(showPmi || pmiTyped);
+    setHTML('saleNote', i.saleCash
+      ? '+ ' + usd(i.saleCash) + ' home sale · ' + jump('saleCash', 'Edit')
+      : jump('saleCash', 'Selling a home? Add that cash'));
     setHTML('cashUsing', i.cashSavings != null
-      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings and ' + usd(i.down) + ' down payment above.'
+      ? '<b>Using:</b> your ' + (i.saleCash ? usd(i.savingsOnly || 0) + ' savings plus ' + usd(i.saleCash) + ' from your home sale' : usd(i.cashSavings) + ' savings') + ' and ' + usd(i.down) + ' down payment above.'
       : '<b>No savings entered</b>, so these aren\'t checked.' + ' ' + jump('cashSavings', 'Add your savings'));
     var cm = '';
     if (cf && cf.price > 0) {
       var resLabel = 'Reserve to keep (' + i.reserveMonths + ' mo, recommended)';
       if (i.cashSavings != null) {
         var left = i.cashSavings - i.down - cf.closingCosts;
-        cm = line('Savings', usd(i.cashSavings)) + line('− Down payment', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +
+        cm = (i.saleCash ? line('Savings', usd(i.savingsOnly || 0)) + line('+ Home sale', usd(i.saleCash)) : line('Savings', usd(i.cashSavings))) + line('− Down payment', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +
           line('Left after closing', usd(left), 'tot') + line(resLabel, usd(cf.reserve), 'sub');
       } else {
         cm = line('Down payment', usd(i.down)) + line('+ Closing costs', usd(cf.closingCosts)) +
