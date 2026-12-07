@@ -160,7 +160,7 @@
 
     if (bank && price > bank.price) {
       price = bank.price;
-      limitedBy = 'lender limit (bank max)';
+      limitedBy = 'lender limit (Lender max)';
     }
 
     // Minimum down payment (only set when we're suggesting a down payment): conventional loans need ~3%.
@@ -193,7 +193,7 @@
         // real answer: report it like the no-room case instead of showing it as a price.
         if (i.down >= DEGENERATE_DOWN_SHARE * price) {
           notes.push('At this down payment, the savings left for closing costs and the reserve only fit a home of about $' +
-            Math.round(price / 1000) + 'k, barely more than the down payment itself. That isn\'t a realistic mortgage, so no comfortable price is shown. Try a smaller down payment.');
+            Math.round(price / 1000) + 'k, barely more than the down payment itself. That isn\'t a realistic mortgage, so no Fits your budget price is shown. Try a smaller down payment.');
           price = 0;
         }
       }

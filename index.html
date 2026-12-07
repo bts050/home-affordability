@@ -128,7 +128,7 @@
         <p class="using" id="insUsing"></p>
         <label class="field" for="hoa"><span>HOA dues / mo<button type="button" class="tip" aria-label="About HOA dues" data-tip="Monthly homeowners-association fee, common for condos and planned communities. Zero if there isn't one.">?</button></span><span class="money"><input id="hoa" inputmode="decimal" placeholder="0"></span></label>
         <label class="field" for="maintPct"><span>Maintenance / yr<button type="button" class="tip" aria-label="About maintenance" data-tip="Repairs and upkeep: roof, furnace, appliances. About 1% of the price a year is a common rule of thumb.">?</button></span><span class="pct"><input id="maintPct" inputmode="decimal" placeholder="1"></span>
-          <small>Lenders ignore it, so it only lowers <b>Comfortable</b>.</small></label>
+          <small>Lenders ignore it, so it only lowers <b>Fits your budget</b>.</small></label>
         <div class="math" id="homeMath"></div>
       </div>
 
@@ -172,12 +172,12 @@
         <p class="using" id="cashUsing"></p>
         <div class="math" id="cashMath"></div>
         <details class="adv">
-          <summary>Lender rules (bank max only)</summary>
+          <summary>Lender rules (Lender max only)</summary>
           <div class="row">
             <label class="field" for="frontDti"><span>Housing ÷ gross<button type="button" class="tip" aria-label="About housing ratio" data-tip="Most a lender lets the house payment be, as a share of gross income. 28% is the classic guideline.">?</button></span><span class="pct"><input id="frontDti" inputmode="decimal" placeholder="28"></span></label>
             <label class="field" for="backDti"><span>All debts ÷ gross<button type="button" class="tip" aria-label="About debt ratio" data-tip="Most a lender lets the house payment plus all other debt payments be, as a share of gross income. 36% is the classic guideline.">?</button></span><span class="pct"><input id="backDti" inputmode="decimal" placeholder="36"></span></label>
           </div>
-          <p class="hint">These only change <b>Bank max</b>.</p>
+          <p class="hint">These only change <b>Lender max</b>.</p>
         </details>
       </div>
     </form>
@@ -188,13 +188,14 @@
       <div class="pin">
         <div class="headline">
           <article class="card bank">
-            <h2>Bank max</h2>
+            <h2>Lender max</h2>
             <p class="price" id="bankPrice">—</p>
             <p class="sub" id="bankSub"></p>
           </article>
           <article class="card comfy">
-            <h2>Comfortable</h2>
+            <h2>Fits your budget</h2>
             <p class="price" id="comfyPrice">—</p>
+            <p class="basis">Based on your take-home pay and spending.</p>
             <p class="sub" id="comfySub"></p>
           </article>
         </div>

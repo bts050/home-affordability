@@ -159,7 +159,7 @@
         (sc.costs.pmiApplies ? ' That\'s ' + pct(sg.down / sc.price * 100, 1) + ' down, so it includes PMI of about ' + usd(sc.costs.pmi) + '/mo (' + pct(sc.costs.pmiRate * 100) + ' a year).' : '') +
         ' <button type="button" class="note-btn" data-act="apply">Use ' + usd(sg.down) + ' down</button>';
     } else if (applied) {
-      note = '<strong>Using the suggested down payment of ' + usd(i.down) + '</strong> (you entered ' + usd(applied.down) + ', which gave a comfortable price of ' + usdK(applied.price) + ').' +
+      note = '<strong>Using the suggested down payment of ' + usd(i.down) + '</strong> (you entered ' + usd(applied.down) + ', which gave a Fits your budget price of ' + usdK(applied.price) + ').' +
         ' <button type="button" class="note-btn" data-act="undo">Go back to ' + usd(applied.down) + '</button>';
     }
     // Only rewrite when the text changes, so a blur-triggered re-render doesn't swap the button mid-click.
@@ -167,14 +167,14 @@
 
     var gap = b.price - c.price;
     $('gapText').textContent = gap > 1000
-      ? 'A lender may approve about ' + usdK(gap) + ' more than your budget comfortably carries.'
-      : 'Your comfortable price is at or near what a lender would approve.';
+      ? 'A lender may approve about ' + usdK(gap) + ' more than fits your budget.'
+      : 'What fits your budget is at or near what a lender would approve.';
 
     // Payment jump from current rent (the cost card also marks rent on the chart).
     var rent = num('rent');
     var lines = [];
     if (rent != null && rent > 0 && c.costs.total > rent) {
-      lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the comfortable home costs ' + usd(c.costs.total - rent) +
+      lines.push('<strong>Compared with your ' + usd(rent) + ' rent</strong>, the home that fits your budget costs ' + usd(c.costs.total - rent) +
         ' more a month. Try setting that difference aside for a few months before you buy.');
     }
     setHTML('whyNote', whyText(i, c, b, sg));
@@ -205,10 +205,10 @@
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
         ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in tab 4 (Loan &amp; cash).'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
-      'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (comfortable only).',
+      'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (Fits your budget only).',
       'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
-      'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the comfortable price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings and cushion are left out because you\'d pause them in an emergency.',
-      'Bank max uses ' + pct(i.frontDti * 100, 0) + ' housing and ' + pct(i.backDti * 100, 0) + ' total-debt ratios of gross income. Real approvals vary by loan type and credit.'
+      'Emergency reserve = ' + i.reserveMonths + ' months × essential spending (living expenses ' + usd(i.nonHousing) + ' + debts ' + usd(i.debts) + ' + housing at the Fits your budget price ' + usd(c.costs.total) + ' = ' + usd(i.nonHousing + i.debts + c.costs.total) + '/mo). Savings and cushion are left out because you\'d pause them in an emergency.',
+      'Lender max uses ' + pct(i.frontDti * 100, 0) + ' housing and ' + pct(i.backDti * 100, 0) + ' total-debt ratios of gross income. Real approvals vary by loan type and credit.'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('');
   }
 
@@ -277,7 +277,7 @@
       add(fix('Every extra $10,000 saved', gain({ cashSavings: i.cashSavings + 10000 }), 'cashSavings', 'Update savings'));
     } else if (/lender/.test(c.limitedBy)) {
       head = 'Why ' + usdK(c.price) + '? It\'s the most a lender would likely approve.';
-      body = 'Your budget could carry more, but Comfortable never goes above <b>Bank max</b>, which comes from your gross income and debts.';
+      body = 'Your budget could carry more, but Fits your budget never goes above <b>Lender max</b>, which comes from your gross income and debts.';
       if (i.debts > 0) add(fix('Pay off your ' + usd(i.debts) + '/mo of debts', gain({ debts: 0 }), 'debts', 'Change debts'));
       add(fix('Put $10,000 more down', gain({ down: i.down + 10000 }), 'down', 'Change down payment'));
       opts.sort(function (x, y) { return y.price - x.price; });
@@ -385,7 +385,7 @@
       : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] : 'US') + ' average. Type a rate to replace it.');
     var cf = r && r.comfortable;
     setHTML('homeMath', cf && cf.price > 0
-      ? line('At the comfortable price (' + usdK(cf.price) + '):', '', 'sub') +
+      ? line('At the Fits your budget price (' + usdK(cf.price) + '):', '', 'sub') +
         line('Property tax', usd(cf.costs.propertyTax)) + line('Insurance', usd(cf.costs.insurance)) + line('HOA', usd(cf.costs.hoa)) + line('Maintenance', usd(cf.costs.maintenance)) +
         line('Owning costs per month', usd(cf.costs.propertyTax + cf.costs.insurance + cf.costs.hoa + cf.costs.maintenance), 'tot')
       : '');

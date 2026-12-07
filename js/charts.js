@@ -62,8 +62,8 @@
   function costChart(host, d) {
     var b = d.b.costs, c = d.c.costs, bankMaint = d.b.price * d.i.maintRate / 12;
     var rows = [
-      { label: 'Bank max', limit: b.total, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: s.key === 'maintenance' ? bankMaint : b[s.key] }; }) },
-      { label: 'Comfortable', limit: c.total, budget: d.c.budget, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: c[s.key] }; }) }
+      { label: 'Lender max', limit: b.total, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: s.key === 'maintenance' ? bankMaint : b[s.key] }; }) },
+      { label: 'Fits your budget', limit: c.total, budget: d.c.budget, parts: SERIES.map(function (s) { return { label: s.label, color: s.color, value: c[s.key] }; }) }
     ];
     rows.forEach(function (r) { r.total = r.parts.reduce(function (a, p) { return a + p.value; }, 0); });
     var used = SERIES.filter(function (s) { return rows.some(function (r) { return r.parts.some(function (p) { return p.label === s.label && p.value > 0; }); }); });
@@ -74,7 +74,7 @@
     var max = Math.max(rows[0].total, rows[1].total, rows[1].budgetTick ? d.c.budget : 0, d.rent || 0) || 1;
     var scale = (W - labelW - 78) / max;
     legend(host, used);
-    var s = svg(host, W, H, 'Monthly cost: bank max ' + usd(rows[0].total) + ', comfortable ' + usd(rows[1].total));
+    var s = svg(host, W, H, 'Monthly cost: Lender max ' + usd(rows[0].total) + ', Fits your budget ' + usd(rows[1].total));
     rows.forEach(function (r, k) {
       var y = top + k * (rowH + gap), x = labelW;
       text(s, 0, y + rowH / 2 + 4, r.label, { fill: INK, 'font-weight': 600 });
@@ -188,15 +188,15 @@
     var W = width(host), rowH = 26, L = 78, R = 46, T = 4, H = T + rows.length * rowH + 4;
     var max = Math.max.apply(null, rows.map(function (x) { return x.bank; })) * 1.05 || 1;
     var x = function (v) { return L + v / max * (W - L - R); };
-    legend(host, [{ label: 'Comfortable', color: 'var(--comfy)' }, { label: 'Bank max', color: '#8a93a3' }]);
-    var s = svg(host, W, H, 'Comfortable price and bank max at interest rates from ' + pctLabel(rows[0].rate) + ' to ' + pctLabel(rows[rows.length - 1].rate));
+    legend(host, [{ label: 'Fits your budget', color: 'var(--comfy)' }, { label: 'Lender max', color: '#8a93a3' }]);
+    var s = svg(host, W, H, 'Fits your budget and Lender max at interest rates from ' + pctLabel(rows[0].rate) + ' to ' + pctLabel(rows[rows.length - 1].rate));
     rows.forEach(function (rw, k) {
       var yy = T + k * rowH + rowH / 2;
       if (rw.now) el('rect', { x: 0, y: yy - rowH / 2 + 1, width: W, height: rowH - 2, fill: '#f6f7f9', rx: 4 }, s);
       text(s, 0, yy + 4, pctLabel(rw.rate) + (rw.now ? ' today' : ''), { 'font-size': 11.5, fill: INK, 'font-weight': rw.now ? 700 : 400 });
       el('line', { x1: x(rw.comfy), x2: x(rw.bank), y1: yy, y2: yy, stroke: '#cfd4dc', 'stroke-width': 4, 'stroke-linecap': 'round' }, s);
-      tip(el('circle', { cx: x(rw.comfy), cy: yy, r: 6, fill: 'var(--comfy)', stroke: '#fff', 'stroke-width': 2 }, s), 'Comfortable at ' + pctLabel(rw.rate) + ': ' + usd(rw.comfy));
-      tip(el('circle', { cx: x(rw.bank), cy: yy, r: 6, fill: '#8a93a3', stroke: '#fff', 'stroke-width': 2 }, s), 'Bank max at ' + pctLabel(rw.rate) + ': ' + usd(rw.bank));
+      tip(el('circle', { cx: x(rw.comfy), cy: yy, r: 6, fill: 'var(--comfy)', stroke: '#fff', 'stroke-width': 2 }, s), 'Fits your budget at ' + pctLabel(rw.rate) + ': ' + usd(rw.comfy));
+      tip(el('circle', { cx: x(rw.bank), cy: yy, r: 6, fill: '#8a93a3', stroke: '#fff', 'stroke-width': 2 }, s), 'Lender max at ' + pctLabel(rw.rate) + ': ' + usd(rw.bank));
       if (rw.now || k === 0 || k === rows.length - 1) {
         text(s, x(rw.comfy) - 9, yy + 4, usdK(rw.comfy), { 'text-anchor': 'end', 'font-size': 10.5, fill: INK });
         text(s, x(rw.bank) + 9, yy + 4, usdK(rw.bank), { 'font-size': 10.5, fill: INK });
@@ -231,10 +231,10 @@
       var diff = function (x) { return (x >= d.rent ? '+' : '−') + usd(Math.abs(x - d.rent)); };
       rows.push(['vs your ' + usd(d.rent) + ' rent', diff(bankReal), diff(c.total)]);
     }
-    table(host, ['', 'Bank max', 'Comfortable'], rows, bind.kind !== 'budget'
-      ? 'Your comfortable price is capped by ' + BIND_TEXT[bind.kind] + ', not by your monthly budget, so ' + usd(bind.unused) + ' a month of your housing budget goes unused.' +
+    table(host, ['', 'Lender max', 'Fits your budget'], rows, bind.kind !== 'budget'
+      ? 'Your Fits your budget price is capped by ' + BIND_TEXT[bind.kind] + ', not by your monthly budget, so ' + usd(bind.unused) + ' a month of your housing budget goes unused.' +
         (bind.kind === 'cash' ? ' See Cash to close; a smaller down payment can free up cash.' : '')
-      : 'The bank only limits the loan payment. Your comfortable budget limits everything you spend on the house. Neither limit moves when you add costs like HOA, taxes or insurance; the price you can afford drops instead.');
+      : 'The bank only limits the loan payment. Your own budget limits everything you spend on the house. Neither limit moves when you add costs like HOA, taxes or insurance; the price you can afford drops instead.');
   }
   function takeHomeTable(host, d) {
     var i = d.i, du = i.defaultsUsed, def = function (f) { return f ? tag('default') : ''; };
@@ -270,10 +270,10 @@
       rows.push(cls(['Savings this needs', usd(down + cc + res)], 'total'));
     }
     table(host, null, rows, have == null ? 'Enter your total savings in tab 1 to check that this fits.'
-      : cashBinds ? 'Your savings cover closing, and what\'s left only just covers the suggested reserve. That is what caps the comfortable price.' : '');
+      : cashBinds ? 'Your savings cover closing, and what\'s left only just covers the suggested reserve. That is what caps Fits your budget.' : '');
   }
   function rateTable(host, d) {
-    table(host, ['Rate', 'Comfortable', 'Bank max', 'Gap'], rateRows(d).map(function (rw) {
+    table(host, ['Rate', 'Fits your budget', 'Lender max', 'Gap'], rateRows(d).map(function (rw) {
       var r = [pctLabel(rw.rate) + (rw.now ? ' (today)' : ''), usdK(rw.comfy), usdK(rw.bank), usdK(rw.bank - rw.comfy)];
       return rw.now ? cls(r, 'subtotal') : r;
     }));

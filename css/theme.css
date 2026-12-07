@@ -12,11 +12,11 @@
 
 :root {
   --ink: #16202c; --muted: #56606d; --line: #dfe3e8; --bg: #eef1f4; --panel: #fff; --radius: 6px;
-  --comfy: #1f5fa8;      /* brand accent: Comfortable card, buttons, tabs, charts' Comfortable marks */
+  --comfy: #1f5fa8;      /* brand accent: Fits your budget card, buttons, tabs, charts' Fits your budget marks */
   --brandbar: #16202c;   /* partner brand bar background */
   --comfy-soft:  color-mix(in srgb, var(--comfy) 9%, #fff);   /* note backgrounds */
   --comfy-line:  color-mix(in srgb, var(--comfy) 25%, #fff);  /* note borders */
-  --comfy-light: color-mix(in srgb, var(--comfy) 88%, #fff);  /* Comfortable card gradient */
+  --comfy-light: color-mix(in srgb, var(--comfy) 88%, #fff);  /* Fits your budget card gradient */
   --comfy-dark:  color-mix(in srgb, var(--comfy) 82%, #000);
   --comfy-glow:  color-mix(in srgb, var(--comfy) 28%, transparent);
   font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px;
@@ -48,6 +48,7 @@
 :root .card.comfy { border: 0; background: linear-gradient(135deg, var(--comfy-light) 0%, var(--comfy-dark) 100%); box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 10px 24px var(--comfy-glow); }
 :root .card.comfy h2, :root .card.comfy .price, :root .card.comfy .sub { color: #fff; }
 :root .card.comfy .sub { opacity: .9; }
+:root .card.comfy .basis { margin: -2px 0 6px; font-size: .78rem; font-weight: 600; color: #fff; opacity: .8; }
 :root .input-tabs [role="tab"] { font-weight: 500; font-size: .84rem; padding: 8px 6px; flex: 1 1 auto; }
 :root .input-tabs [role="tab"][aria-selected="true"] { color: var(--comfy); border-bottom-color: var(--comfy); }
 :root input, :root select { border-radius: 4px; padding: 8px 10px; font-size: .95rem; }

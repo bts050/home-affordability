@@ -2,8 +2,8 @@
 
 A one-page calculator that shows two numbers side by side:
 
-- **Bank max**: what a lender would likely approve under the standard 28/36 debt-to-income rule.
-- **Comfortable**: what your *take-home* pay can carry after living expenses, debts, savings and a cushion, including maintenance (which lenders ignore), with a check that closing costs and an emergency reserve still fit in your savings.
+- **Lender max**: what a lender would likely approve under the standard 28/36 debt-to-income rule.
+- **Fits your budget**: what your *take-home* pay can carry after living expenses, debts, savings and a cushion, including maintenance (which lenders ignore), with a check that closing costs and an emergency reserve still fit in your savings.
 
 Plain HTML, CSS and JavaScript. No framework, no build step, no server. All math runs in the browser; nothing is stored or sent.
 
@@ -15,7 +15,7 @@ Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclai
 
 **Partner branding.** The page has one look. To match a partner's brand, add URL parameters:
 `?brand=Acme%20Home%20Advisors` shows a brand bar with the firm's name, `&accent=1f5fa8` sets the brand colour
-(the Comfortable card, buttons, tabs and the Comfortable marks in charts; lighter and darker shades are mixed from it),
+(the Fits your budget card, buttons, tabs and the Fits your budget marks in charts; lighter and darker shades are mixed from it),
 and `&bar=16202c` sets the brand bar colour. Combine with `&embed=1` for an iframe. For a permanent copy, change `--comfy`
 and `--brandbar` at the top of `css/theme.css` instead. Pick an accent dark enough for white text (4.5:1 contrast).
 Chart series colours and the gold "Limit" marks stay fixed because they carry meaning. Fonts are self-hosted in `fonts/`,
@@ -33,7 +33,7 @@ so the page makes no outside requests.
 | `js/calc.js` | The math. Pure functions, no DOM. |
 | `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |
 | `js/county-tax.js` | Generated ZIP → county property tax table, loaded only when a ZIP is typed (rebuild: `python3 tools/build-county-tax.py` from `data-src/`) |
-| `js/charts.js` | The four result cards: SVG charts (stacked bars, two waterfalls, bank-vs-comfortable by rate) and their table views |
+| `js/charts.js` | The four result cards: SVG charts (stacked bars, two waterfalls, Lender max vs Fits your budget by rate) and their table views |
 | `tests/calc.test.js` | Unit checks for the math |
 
 ## Tests
