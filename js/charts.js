@@ -251,7 +251,7 @@
     var down = d.i.down, have = d.i.cashSavings, cc = d.c.closingCosts, res = d.c.reserve, rows = [];
     var cashBinds = comfyBind(d).kind === 'cash';
     var ccLabel = 'Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)';
-    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Cash to keep in tab 4.'), (have != null ? '−' : '') + usd(res)];
+    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Loan & cash.'), (have != null ? '−' : '') + usd(res)];
     rows.push(cls(['Cash to close', ''], 'group'));
     if (have != null) {
       rows.push(['Your savings', usd(have)]);
@@ -269,7 +269,7 @@
       rows.push(keepRow);
       rows.push(cls(['Savings this needs', usd(down + cc + res)], 'total'));
     }
-    table(host, null, rows, have == null ? 'Enter your total savings in tab 1 to check that this fits.'
+    table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.'
       : cashBinds ? 'Your savings cover closing, and what\'s left only just covers the suggested reserve. That is what caps Fits your budget.' : '');
   }
   function rateTable(host, d) {
@@ -302,7 +302,20 @@
     var w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) { if (MONEY.test(n.nodeValue)) { MONEY.lastIndex = 0; n.nodeValue = n.nodeValue.replace(MONEY, '—'); } MONEY.lastIndex = 0; }
   }
-  function renderAll() { document.querySelectorAll('[data-card]').forEach(renderCard); }
+  // One breakdown shows at a time (tabs above the grid); only the visible one is drawn, at its real width.
+  function activeCards() {
+    var g = document.querySelector('.grid[data-tab]');
+    return g ? g.querySelectorAll('[data-card="' + g.dataset.tab + '"]') : document.querySelectorAll('[data-card]');
+  }
+  function renderAll() { [].forEach.call(activeCards(), renderCard); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-card-tab]');
+    if (!t) return;
+    var g = document.querySelector('.grid[data-tab]');
+    g.dataset.tab = t.dataset.cardTab;
+    document.querySelectorAll('[data-card-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+    renderAll();
+  });
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-view-btn]');

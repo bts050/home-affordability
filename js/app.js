@@ -110,6 +110,18 @@
   }
 
 
+  // One-line summaries on the folded sections, so the defaults in use are visible without opening them.
+  function foldSummaries(i) {
+    var mo = function (n) { return usd(n) + '/mo'; };
+    var spend = i.defaultsUsed.nonHousing ? 'spending assumed' : 'spending ' + mo(i.nonHousing);
+    $('sumBudget').textContent = (i.grossAnnual ? 'Take-home ' + mo(i.takeHome) + (i.takeHomeEstimated ? ' (estimated)' : '') : 'Take-home pay and spending') +
+      (i.grossAnnual ? ' · ' + spend : '');
+    var where = i.county ? i.county : i.state ? D.STATE_NAMES[i.state] + ' average' : 'US average';
+    $('sumHome').textContent = where + ' tax · insurance' + (i.hoa ? ' · HOA ' + mo(i.hoa) : '') + ' · upkeep ' + pct(i.maintRate * 100, 1);
+    $('sumLoan').textContent = pct(i.rate * 100, 2) + ' · ' + i.years + ' years · ' +
+      (i.reserveMonths > 0 ? 'keep ' + i.reserveMonths + ' months of cash' : 'no cash reserve');
+  }
+
   // Example for the empty state, computed with the same engine and defaults.
   var EXAMPLE = { income: 100000, down: 40000, debts: 300, state: 'OH', filing: 'single', years: 30, incomePeriod: 'year' };
   function render() {
@@ -117,10 +129,12 @@
     var empty = !i.grossAnnual;
     var results = document.querySelector('.results');
     $('intro').hidden = !empty;
+    $('exampleNote').hidden = empty || !document.querySelector('#calc [data-example]');
     results.classList.toggle('preview', empty);
     $('gapText').hidden = empty;
     $('whatIf').hidden = empty;
     guide(i, empty ? null : A.calculate(i));
+    foldSummaries(i);
     if (empty) {
       $('whyNote').hidden = true;
       // Preview: the real layout drawn from an example buyer, in grey, with every number blanked.
@@ -165,6 +179,14 @@
     // Only rewrite when the text changes, so a blur-triggered re-render doesn't swap the button mid-click.
     if (note && note !== lastNote) { $('suggestNote').innerHTML = note; lastNote = note; }
 
+    // The gap bar: where Fits your budget sits on the way to Lender max.
+    var top = Math.max(b.price, c.price, 1), cw = Math.max(0, c.price) / top * 100, bw = b.price / top * 100;
+    var rail = $('gapRail');
+    rail.style.setProperty('--c', cw.toFixed(1) + '%'); rail.style.setProperty('--b', bw.toFixed(1) + '%');
+    $('railComfy').textContent = usdK(c.price).replace(/,000$/, 'k');
+    $('railBank').textContent = usdK(b.price).replace(/,000$/, 'k');
+    rail.classList.toggle('close', bw - cw < 14);
+
     var gap = b.price - c.price;
     $('gapText').textContent = gap > 1000
       ? 'A lender may approve about ' + usdK(gap) + ' more than fits your budget.'
@@ -189,7 +211,7 @@
     setHTML('assumeNote', assumed.length
       ? '<span class="assume-i" aria-hidden="true">i</span><span><strong>Assumed:</strong> ' + assumed.join(', ') + '. ' +
         (du.nonHousing ? jump('nonHousing', 'Enter your real monthly spending') + ' for a number you can rely on.'
-          : jump(du.savingsGoal ? 'savingsGoal' : 'buffer', 'Change ' + (assumed.length > 1 ? 'these' : 'it')) + ' in tab 2 (Budget).') + '</span>'
+          : jump(du.savingsGoal ? 'savingsGoal' : 'buffer', 'Change ' + (assumed.length > 1 ? 'these' : 'it')) + ' under Budget.') + '</span>'
       : '');
 
     $('notes').innerHTML = c.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
@@ -203,7 +225,7 @@
         : 'Take-home pay entered by you.',
       'Location: ' + (i.county ? i.county + ' (property tax is the county average)' : i.state ? D.STATE_NAMES[i.state] + ' (state averages)' : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
-        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in tab 4 (Loan &amp; cash).'
+        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Loan &amp; cash.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (Fits your budget only).',
       'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
@@ -303,8 +325,12 @@
     var h = '<p class="why-head"><span class="tag limit">Limit</span> ' + head + '</p><p class="why-body">' + body + '</p>';
     if (best) h += '<div class="why-row why-best"><span class="why-k">Best fix</span><div class="why-items"><div class="why-item">' + main(best) +
       (best.action || jump(best.field, best.btn, 'go')) + '</div></div></div>';
-    if (opts.length) h += '<div class="why-row why-other"><span class="why-k">Other fixes</span><div class="why-items">' +
-      opts.map(function (f) { return '<div class="why-item">' + main(f) + jump(f.field, f.btn, 'alt') + '</div>'; }).join('') + '</div></div>';
+    // Other fixes stay folded behind one link so the card reads in a glance.
+    var n = opts.length, word = n === 1 ? 'other fix' : 'other fixes';
+    if (n && !showMoreFixes) h += '<p class="why-more"><button type="button" class="why-link" data-act="more-fixes">' + n + ' ' + word + ' ▾</button></p>';
+    if (n && showMoreFixes) h += '<div class="why-row why-other"><span class="why-k">Other fixes</span><div class="why-items">' +
+      opts.map(function (f) { return '<div class="why-item">' + main(f) + jump(f.field, f.btn, 'alt') + '</div>'; }).join('') + '</div></div>' +
+      '<p class="why-more"><button type="button" class="why-link" data-act="more-fixes">Hide ' + word + ' ▴</button></p>';
     if (applied) h += '<p class="why-undo">Using the suggested ' + usd(i.down) + ' down. You entered ' + usd(applied.down) + ' (' + usdK(applied.price) + '). <button type="button" class="why-link" data-act="undo">Undo</button></p>';
     return h;
   }
@@ -314,12 +340,11 @@
     if (!bt) return;
     var id = bt.dataset.jump, f = $(id);
     if (id === 'nonHousing' || id === 'savingsGoal' || id === 'buffer') { showSpend = true; render(); }
-    var pane = f.closest('.tabpane'), tab = document.querySelector('[aria-controls="' + pane.id + '"]');
-    selectTab(tab);
-    var det = f.closest('details'); if (det) det.open = true;
+    // Open every folded section around the field (Budget / Home costs / Loan & cash, and Lender rules).
+    for (var d = f.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
     var field = f.closest('.field') || f;
     f.focus({ preventScroll: true });
-    field.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    field.scrollIntoView({ block: 'center', behavior: 'smooth' });
     field.classList.remove('flash'); void field.offsetWidth; field.classList.add('flash');
   });
 
@@ -361,7 +386,7 @@
         math += line(num('takeHome') == null ? 'Take-home: enter it above' : 'Take-home (yours)', usd(i.takeHome), 'tot');
       }
       math += line('− Living expenses', usd(i.nonHousing));
-      math += line('− Debt payments (tab 1)', usd(i.debts));
+      math += line('− Debt payments', usd(i.debts));
       math += line('− Savings beyond 401(k)', usd(i.savingsGoal));
       math += line('− Cushion', usd(i.buffer));
       math += line('Housing budget', usd(Math.max(0, i.takeHome - i.nonHousing - i.debts - i.savingsGoal - i.buffer)), 'tot');
@@ -401,17 +426,17 @@
     setHTML('pmiUsing', pmiLine);
     $('pmiField').hidden = !(showPmi || pmiTyped);
     setHTML('cashUsing', i.cashSavings != null
-      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings and ' + usd(i.down) + ' down payment from tab 1.'
-      : '<b>No savings entered</b>, so these aren\'t checked.' + linkBtn('goto', 'Add savings in tab 1', ' data-tab="tab-you"'));
+      ? '<b>Using:</b> your ' + usd(i.cashSavings) + ' savings and ' + usd(i.down) + ' down payment above.'
+      : '<b>No savings entered</b>, so these aren\'t checked.' + ' ' + jump('cashSavings', 'Add your savings'));
     var cm = '';
     if (cf && cf.price > 0) {
       var resLabel = 'Reserve to keep (' + i.reserveMonths + ' mo, recommended)';
       if (i.cashSavings != null) {
         var left = i.cashSavings - i.down - cf.closingCosts;
-        cm = line('Savings', usd(i.cashSavings)) + line('− Down payment (tab 1)', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +
+        cm = line('Savings', usd(i.cashSavings)) + line('− Down payment', usd(i.down)) + line('− Closing costs', usd(cf.closingCosts)) +
           line('Left after closing', usd(left), 'tot') + line(resLabel, usd(cf.reserve), 'sub');
       } else {
-        cm = line('Down payment (tab 1)', usd(i.down)) + line('+ Closing costs', usd(cf.closingCosts)) +
+        cm = line('Down payment', usd(i.down)) + line('+ Closing costs', usd(cf.closingCosts)) +
           line('Cash to close', usd(i.down + cf.closingCosts), 'tot') + line(resLabel, usd(cf.reserve), 'sub');
       }
     }
@@ -429,7 +454,6 @@
     if (act === 'show-spend') { showSpend = true; render(); $('nonHousing').focus(); return; }
     if (act === 'show-pmi') { showPmi = true; render(); $('pmiPct').focus(); return; }
     if (act === 'clear') { $(b.dataset.clear).value = ''; if (b.dataset.clear === 'pmiPct') showPmi = false; render(); return; }
-    if (act === 'goto') { selectTab($(b.dataset.tab), true); }
   });
 
   // "?" tips: one shared bubble, fixed to the viewport and kept on screen.
@@ -459,13 +483,16 @@
   var applied = null;     // { down, price } the user had before applying, or null
   var pendingDown = null; // the suggestion currently on offer
   var lastNote = '';
+  var showMoreFixes = false;
   function onSuggest(e) {
     var act = e.target.getAttribute && e.target.getAttribute('data-act');
     if (!act) return;
+    if (act === 'more-fixes') { showMoreFixes = !showMoreFixes; render(); return; }
     var down = $('down');
     if (act === 'apply' && pendingDown != null) {
       applied = { down: num('down') || 0, price: A.calculate(resolveInputs()).comfortable.price };
       down.value = withCommas(String(pendingDown));
+      setExampleTag(down, false);
     } else if (act === 'undo' && applied) {
       down.value = withCommas(String(applied.down));
       applied = null;
@@ -499,23 +526,27 @@
     });
   });
 
-  // Input tabs (Basics / Spending / Loan / Cash & rules).
-  var tabs = [].slice.call(document.querySelectorAll('.input-tabs [role="tab"]'));
-  function selectTab(t, focus) {
-    tabs.forEach(function (x) {
-      var on = x === t;
-      x.setAttribute('aria-selected', String(on));
-      x.tabIndex = on ? 0 : -1;
-      $(x.getAttribute('aria-controls')).hidden = !on;
-    });
-    if (focus) t.focus();
+  // First visit: real example numbers fill the basics so the page shows a full answer straight away.
+  // Change EXAMPLE_INPUTS to change the example; blank fields (debts, ZIP) use the usual defaults.
+  // Each example field is tagged until the user edits it; focusing one selects it, so typing replaces it.
+  var EXAMPLE_INPUTS = { income: '95,000', down: '30,000', cashSavings: '70,000' };
+  function setExampleTag(el, on) {
+    if (on) el.dataset.example = '1'; else delete el.dataset.example;
+    var f = el.closest('.field'); if (f) f.classList.toggle('is-example', on);
   }
-  tabs.forEach(function (t, k) {
-    t.addEventListener('click', function () { selectTab(t); });
-    t.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (d) { e.preventDefault(); selectTab(tabs[(k + d + tabs.length) % tabs.length], true); }
-    });
+  Object.keys(EXAMPLE_INPUTS).forEach(function (k) {
+    var el = $(k);
+    if (el.value) return; // the browser restored a value the user typed
+    el.value = EXAMPLE_INPUTS[k];
+    setExampleTag(el, true);
+    // Select on focus, and stop the click's mouseup from dropping the selection, so typing replaces the example.
+    var justFocused = false;
+    el.addEventListener('focus', function () { if (el.dataset.example) { el.select(); justFocused = true; } });
+    el.addEventListener('mouseup', function (e) { if (justFocused) { e.preventDefault(); justFocused = false; } });
+    el.addEventListener('blur', function () { justFocused = false; });
+  });
+  $('calc').addEventListener('input', function (e) {
+    if (e.target.dataset && e.target.dataset.example) { setExampleTag(e.target, false); }
   });
 
   $('calc').addEventListener('input', render);
