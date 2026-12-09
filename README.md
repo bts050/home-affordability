@@ -28,7 +28,7 @@ so the page makes no outside requests.
 | `index.html` | The page |
 | `css/styles.css` | Base layout and styling |
 | `css/theme.css` | The page's look, brand colour variables, font declarations |
-| `fonts/` | IBM Plex Sans (SIL Open Font License, license included) |
+| `fonts/` | Geist variable font (SIL Open Font License, license included) |
 | `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
 | `js/calc.js` | The math. Pure functions, no DOM. |
 | `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |

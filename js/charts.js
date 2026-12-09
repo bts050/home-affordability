@@ -67,7 +67,7 @@
     ];
     rows.forEach(function (r) { r.total = r.parts.reduce(function (a, p) { return a + p.value; }, 0); });
     var used = SERIES.filter(function (s) { return rows.some(function (r) { return r.parts.some(function (p) { return p.label === s.label && p.value > 0; }); }); });
-    var W = width(host), labelW = 92, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10) + (comfyBind(d).kind !== 'budget' ? 10 : 0);
+    var W = width(host), labelW = 104, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10) + (comfyBind(d).kind !== 'budget' ? 10 : 0);
     var bind = comfyBind(d);
     // Budget doesn't bind: no Limit tick on comfortable; a grey budget tick shows the unused room instead.
     if (bind.kind !== 'budget') { rows[1].limit = bind.kind === 'bank' ? c.total - c.maintenance : null; rows[1].budgetTick = true; }
