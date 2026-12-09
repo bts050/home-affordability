@@ -251,7 +251,7 @@
     var down = d.i.down, have = d.i.cashSavings, cc = d.c.closingCosts, res = d.c.reserve, rows = [];
     var cashBinds = comfyBind(d).kind === 'cash';
     var ccLabel = 'Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)';
-    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Loan & cash.'), (have != null ? '−' : '') + usd(res)];
+    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Loan & Cash.'), (have != null ? '−' : '') + usd(res)];
     rows.push(cls(['Cash to close', ''], 'group'));
     if (have != null) {
       if (d.i.saleCash) {

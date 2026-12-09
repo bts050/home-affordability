@@ -239,7 +239,7 @@
         : 'Take-home pay entered by you.',
       'Location: ' + (i.county ? i.county + ' (property tax is the county average)' : i.state ? D.STATE_NAMES[i.state] + ' (state averages)' : 'US average') + '. Property tax ' + pct(i.taxRate * 100) + ' and insurance ' + pct(i.insRate * 100) + ' of price per year.',
       'Loan: ' + pct(i.rate * 100) + ' fixed, ' + i.years + ' years. PMI ' + (i.pmiTiers
-        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Loan &amp; cash.'
+        ? 'for a ' + i.score.replace('-', '–') + ' credit score, by down payment: 15–20% down ' + pct(i.pmiTiers[0][1] * 100) + ', 10–15% ' + pct(i.pmiTiers[1][1] * 100) + ', 5–10% ' + pct(i.pmiTiers[2][1] * 100) + ', under 5% ' + pct(i.pmiTiers[3][1] * 100) + ' of the loan per year (one insurer\'s published rates, not a quote). The interest rate does not change with credit score here; enter your own quoted rate in Loan &amp; Cash.'
         : pct(i.pmiRate * 100) + ' of the loan per year when down payment is under 20% (your rate).'),
       'Maintenance ' + pct(i.maintRate * 100) + ' of price per year (Fits your budget only).',
       'Default spending split for blank fields: living expenses 50%, savings beyond your 401(k) 10%, cushion 5% of take-home pay.',
@@ -353,7 +353,7 @@
     var bt = e.target.closest && e.target.closest('[data-jump]');
     if (!bt) return;
     var id = bt.dataset.jump, f = $(id);
-    // Open every folded section around the field (Budget / Home costs / Loan & cash, and Lender rules).
+    // Open every folded section around the field (Budget / Home Costs / Loan & Cash, and Lender rules).
     for (var d = f.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
     var field = f.closest('.field') || f;
     f.focus({ preventScroll: true });
