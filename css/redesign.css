@@ -6,16 +6,19 @@
 /* ---------- Left: five fields, then three fold-open sections ---------- */
 /* No inner scrollbar: the form is as tall as it needs to be and the page scrolls. */
 :root .inputs { position: static; max-height: none; overflow: visible; padding: 22px 22px 6px; border-radius: 12px; }
-.form-title { margin: 0 0 14px; font-size: 1.02rem; font-weight: 700; }
+.form-title { margin: 0 0 14px; font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+/* Section icon tiles: same family as the header's house tile. Solid when the section is open. */
+.tile { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--comfy); background: var(--comfy-soft); border: 1px solid var(--comfy-line); transition: background .15s, color .15s; }
+.form-title .tile, .fold[open] > summary .tile { background: var(--comfy); border-color: var(--comfy); color: #fff; }
 .basics { padding-bottom: 6px; }
 .fold { margin: 0 -22px; border-top: 1px solid var(--line); }
-.fold > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 13px 22px; cursor: pointer; }
+.fold > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 13px 22px; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary::after { content: "›"; margin-left: auto; color: #8a93a3; font-size: 1.25rem; line-height: 1; transition: transform .15s; }
 .fold[open] > summary::after { transform: rotate(90deg); }
 .fold > summary:hover { background: #fafbfc; }
 .fold > summary:focus-visible { outline: 2px solid var(--comfy); outline-offset: -2px; }
-.fold-t b { display: block; font-size: .92rem; }
+.fold-t b { display: block; font-size: 1.08rem; }
 .fold-t small { display: block; color: var(--muted); font-size: .8rem; line-height: 1.35; margin-top: 1px; }
 .fold[open] > summary { background: #fafbfc; }
 .fold[open] .fold-t small { display: none; }
@@ -42,7 +45,6 @@
 .result-line:empty { display: none; }
 
 /* Example numbers on first visit: a quiet tag on each field until the user changes it. */
-.field.is-example .money::after { content: "example"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 1px 7px; border-radius: 99px; font-size: .68rem; font-weight: 600; color: var(--comfy); background: var(--comfy-soft); pointer-events: none; }
 .field.is-example input { color: #6b7482; }
 .example-pill { margin: 0 0 12px; }
 .example-pill > span { display: inline-block; background: var(--comfy-soft); border: 1px solid var(--comfy-line); border-radius: 999px; padding: 6px 14px; font-size: .9rem; }
