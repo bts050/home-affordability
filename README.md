@@ -29,7 +29,8 @@ so the page makes no outside requests.
 | `css/styles.css` | Base layout and styling |
 | `css/theme.css` | The page's look, brand colour variables, font declarations |
 | `fonts/` | Geist variable font (SIL Open Font License, license included) |
-| `js/data.js` | State property tax, insurance and income tax tables, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
+| `js/data.js` | State property tax, insurance and 2026 state income tax brackets, 2026 federal brackets, ZIP→state. Every figure has a source comment and is an estimate. |
+| `js/rate.js` | Default mortgage rate and its "as of" date. Rewritten weekly by `.github/workflows/update-rate.yml` (runs `tools/update-rate.js`, Freddie Mac 30-yr average via FRED). Run it by hand from the Actions tab: "Update mortgage rate" > Run workflow. |
 | `js/calc.js` | The math. Pure functions, no DOM. |
 | `js/app.js` | Reads the form, fills defaults, renders the headline numbers and notes, input tabs |
 | `js/county-tax.js` | Generated ZIP → county property tax table, loaded only when a ZIP is typed (rebuild: `python3 tools/build-county-tax.py` from `data-src/`) |
