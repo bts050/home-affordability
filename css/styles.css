@@ -92,6 +92,8 @@ tr.total th, tr.total td { font-weight: 700; border-top: 2px solid var(--ink); b
 .assumptions a { color: var(--comfy); }
 
 .site-footer { max-width: 1240px; margin: 0 auto; padding: 8px 20px 32px; color: var(--muted); font-size: 0.8rem; }
+.site-footer .legal { margin-top: 6px; }
+.site-footer .legal a { color: inherit; }
 
 /* Empty state: the real layout, drawn from an example, in grey with no numbers. Fades to colour once income is typed. */
 .start-pill { margin: 0 0 12px; }

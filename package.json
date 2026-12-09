@@ -1,0 +1,12 @@
+{
+  "name": "home-affordability",
+  "private": true,
+  "description": "Home affordability calculator. Static site; `npm run build` writes the minified copy that gets hosted to dist/.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

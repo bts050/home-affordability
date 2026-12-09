@@ -11,6 +11,13 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no server. All math
 
 Open `index.html` in a browser. That's it.
 
+## Publish
+
+The hosted copy is built, not served from the repo root: `npm ci && npm run build` writes `dist/` with minified JS and CSS,
+HTML comments stripped, and only the files the page needs (no README, tests, tools or raw data).
+On Cloudflare Pages: build command `npm run build`, build output directory `dist`. Every push to `main` (including the weekly
+rate commit) redeploys. The readable sources in `js/` and `css/` are what you edit and what the tests run against.
+
 Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
 
 **Partner branding.** The page has one look. To match a partner's brand, add URL parameters:
@@ -26,6 +33,8 @@ so the page makes no outside requests.
 | File | What it is |
 |---|---|
 | `index.html` | The page |
+| `terms.html` | Terms of Use (linked from the footer) |
+| `tools/build.js` | Builds the minified `dist/` that gets hosted |
 | `css/styles.css` | Base layout and styling |
 | `css/theme.css` | The page's look, brand colour variables, font declarations |
 | `fonts/` | Geist variable font (SIL Open Font License, license included) |
