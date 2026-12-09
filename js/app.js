@@ -135,9 +135,15 @@
     var results = document.querySelector('.results');
     $('intro').hidden = !empty;
     // While example numbers show, the line under the big number says so (same spot, so nothing shifts).
-    var isExample = !empty && !!document.querySelector('#calc [data-example]');
+    // Line under the big number: example → partly example → all yours. One line, same spot, so nothing shifts.
+    var exIds = [].map.call(document.querySelectorAll('#calc [data-example]'), function (el) { return el.id; });
+    var exNames = { down: 'down payment', cashSavings: 'savings' };
+    var isExample = !empty && exIds.indexOf('income') >= 0;
+    var partLeft = !empty && !isExample ? exIds.map(function (id) { return exNames[id]; }).filter(Boolean) : [];
     $('exampleNote').hidden = !isExample;
-    $('basisText').hidden = isExample;
+    $('partNote').hidden = !partLeft.length;
+    if (partLeft.length) $('partFields').textContent = partLeft.join(' and ');
+    $('basisText').hidden = isExample || partLeft.length > 0;
     results.classList.toggle('preview', empty);
     $('gapText').hidden = empty;
     $('whatIf').hidden = empty;
