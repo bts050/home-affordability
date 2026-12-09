@@ -5,7 +5,7 @@
  *   The readable sources stay in js/ and css/; tests run against those.
  * - HTML comments are stripped.
  * - Only what the page needs is copied: no README, tests, tools or raw data.
- * Usage: npm ci && npm run build   (Cloudflare Pages: build command "npm run build", output "dist")
+ * Usage: npm ci && npm run build   (GitHub Pages: .github/workflows/deploy.yml does this)
  */
 'use strict';
 const fs = require('fs');

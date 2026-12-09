@@ -47,4 +47,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add js/rate.js
           git commit -m "Update default mortgage rate ($(date -u +%Y-%m-%d))"
-          git push   # the host (e.g. Cloudflare Pages) redeploys on any push to main
+          git push   # the "Deploy site" workflow publishes it when this job finishes
