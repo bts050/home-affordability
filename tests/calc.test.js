@@ -127,7 +127,7 @@ test('every state has all three data points', () => {
   for (const st of Object.keys(Data.STATE_NAMES)) {
     assert.ok(Data.PROPERTY_TAX_PCT[st] > 0, st);
     assert.ok(Data.INSURANCE_ANNUAL_AT_400K[st] > 0, st);
-    assert.ok(Data.STATE_INCOME_TAX_PCT[st] >= 0, st);
+    assert.ok(Data.STATE_TAX_2026[st], st);
   }
 });
 
@@ -208,4 +208,19 @@ test('401(k) as a monthly dollar amount matches the same amount as a percent', (
   assert.equal(usd.parts.k401, 7200);
   const capped = Afford.estimateTakeHome(Object.assign({ k401Monthly: 50000 }, base), Data);
   assert.equal(capped.parts.k401, 120000);
+});
+
+test('state income tax from 2026 brackets', () => {
+  // California single, $100k wages: (100000 - 5540) = 94460 taxable.
+  // 1%*11079 + 2%*15185 + 4%*15188 + 6%*16090 + 8%*15182 + 9.3%*21736 = 5,223.42
+  near(Data.stateIncomeTax('CA', 100000, 'single'), 5223.42, 0.05);
+  // Flat states: Illinois 4.95% after the $2,925 exemption; Texas none.
+  near(Data.stateIncomeTax('IL', 80000, 'single'), (80000 - 2925) * 0.0495);
+  assert.equal(Data.stateIncomeTax('TX', 80000, 'single'), 0);
+  // Ohio: nothing under $26,050 taxable. Pennsylvania adds 1% local.
+  assert.equal(Data.stateIncomeTax('OH', 20000, 'single'), 0);
+  near(Data.stateIncomeTax('PA', 60000, 'single'), 60000 * (0.0307 + 0.01));
+  // Married doubles thresholds and deductions, so two equal earners pay double one earner.
+  near(Data.stateIncomeTax('CA', 200000, 'mfj'), 2 * Data.stateIncomeTax('CA', 100000, 'single'));
+  near(Data.stateIncomeTaxPct('NV', 90000, 'single'), 0);
 });

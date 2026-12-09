@@ -18,7 +18,7 @@
         <span class="eyebrow">Home affordability calculator</span>
         <h1>How much home can you <em>actually</em> afford?</h1>
         <p class="lede">Lenders size your loan off gross income. You pay your mortgage from take-home pay. This shows both.</p>
-        <!-- Fact chips. Rate is hand-entered for now; keep it in step with DEFAULTS.rate in js/app.js. -->
+        <!-- Fact chips. The rate chip is filled from js/rate.js (weekly GitHub Action); the text here is only a fallback. -->
         <div class="facts">
           <span id="rateFact">30-yr fixed avg <b>7.21%</b> · Freddie Mac, Dec 3</span>
           <span>Uses <b>take-home pay</b>, not just gross income</span>
@@ -106,7 +106,7 @@
                 <option value="mfj">Married, jointly</option>
               </select>
             </label>
-            <label class="field" for="stateTaxPct"><span>State + local tax<button type="button" class="tip" aria-label="About state income tax" data-tip="A flat rough rate for your state. Leave blank to use ours, or type your own if you know it.">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
+            <label class="field" for="stateTaxPct"><span>State + local tax<button type="button" class="tip" aria-label="About state income tax" data-tip="Figured from your state's 2026 tax brackets at your income, shown as a share of pay. Leave blank to use ours, or type your own if you know it (for example if your city adds an income tax).">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
           </div>
           <p class="using" id="stateTaxUsing"></p>
           <div class="row" id="payRow">
@@ -158,7 +158,7 @@
         <summary><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="3.5"/><path d="m10 13 9-9"/><path d="m16 7 2 2"/><path d="m14 9 1.5 1.5"/></svg></span><span class="fold-t"><b>Loan &amp; Cash</b><small id="sumLoan"></small></span></summary>
         <div class="fold-body">
         <div class="row">
-          <label class="field" for="rate"><span>Interest rate<button type="button" class="tip" aria-label="About interest rate" data-tip="Yearly rate on the loan. We use the national weekly average; a lender's quote for you may be higher or lower.">?</button></span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
+          <label class="field" for="rate"><span>Interest rate<button type="button" class="tip" aria-label="About interest rate" data-tip="Yearly rate on the loan. We use the national weekly average; a lender's quote for you may be higher or lower.">?</button></span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.21"></span></label>
           <label class="field" for="years"><span>Term<button type="button" class="tip" aria-label="About term" data-tip="Years to pay off the loan. Shorter terms cost more each month but much less interest overall.">?</button></span><select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
         </div>
         <p class="using" id="rateUsing"></p>
@@ -282,8 +282,8 @@
           <li>Property tax without a ZIP: state average effective rates, NAHB analysis of Census 2024 ACS.</li>
           <li>Insurance: state average premiums for $400k dwelling coverage, NerdWallet (May 2026), scaled to price.</li>
           <li>PMI: Arch MI rate card by credit score and down payment (Nov 2026), via <a href="https://themortgagereports.com/137624/pmi-rates-by-credit-score" target="_blank" rel="noopener">The Mortgage Reports</a>. One insurer, not a quote.</li>
-          <li>Default rate: Freddie Mac weekly survey, 30-year fixed averaged 7.21% on Dec 3, 2026.</li>
-          <li>State income tax is a single flat approximation per state, not the real brackets.</li>
+          <li id="rateSource">Default rate: Freddie Mac weekly survey, 30-year fixed averaged 7.21% on Dec 3, 2026.</li>
+          <li>State income tax: 2026 brackets and standard deductions, <a href="https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" target="_blank" rel="noopener">Tax Foundation</a>; married couples use doubled single brackets (rough). Adds a typical local tax in Maryland (3%), Indiana (1.5%) and Pennsylvania (1%) only.</li>
         </ul>
         </details>
       </div>
@@ -292,9 +292,10 @@
   </main>
 
   <footer class="site-footer">
-    <p><strong>Estimate only, not financial advice.</strong> Results depend on your inputs and on average data that may not match your area or situation. Talk to a lender and a financial professional before you buy. Nothing you type leaves your browser: no accounts, no tracking, nothing stored.</p>
+    <p><strong>Educational estimate only. Not a loan offer, pre-approval or financial advice.</strong> Results depend on your inputs and on average data that may not match your area or situation. Actual loan terms depend on a lender's review. Talk to a lender and a financial professional before you buy. Nothing you type leaves your browser: no accounts, no tracking, nothing stored.</p>
   </footer>
 
+  <script src="js/rate.js"></script>
   <script src="js/data.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/charts.js"></script>

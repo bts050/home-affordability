@@ -5,8 +5,10 @@
   var $ = function (id) { return document.getElementById(id); };
 
   // Defaults. Percent-of-take-home defaults are rough rules of thumb, shown to the user as placeholders.
+  // Default rate comes from js/rate.js (refreshed weekly by a GitHub Action); 7.21 only if that file failed to load.
+  var RATE = window.AFFORD_RATE || { rate: 7.21, asOf: null };
   var DEF = {
-    k401Pct: 5, health: 200, rate: 7.2, years: 30, maintPct: 1, hoa: 0,
+    k401Pct: 5, health: 200, rate: RATE.rate, years: 30, maintPct: 1, hoa: 0,
     closingPct: 3, reserveMonths: 6, frontDti: 28, backDti: 36,
     nonHousingShare: 0.50, savingsShare: 0.10, bufferShare: 0.05
   };
@@ -17,9 +19,26 @@
   function avg(obj) { var s = 0; states.forEach(function (k) { s += obj[k]; }); return s / states.length; }
   var US = {
     tax: avg(D.PROPERTY_TAX_PCT),
-    ins: states.reduce(function (s, k) { return s + D.insurancePct(k); }, 0) / states.length,
-    income: avg(D.STATE_INCOME_TAX_PCT)
+    ins: states.reduce(function (s, k) { return s + D.insurancePct(k); }, 0) / states.length
   };
+  // State + local income tax as an effective % of wages, from 2026 brackets. With no state picked,
+  // the simple average across states. With no income typed, shown for $75k so the field isn't blank.
+  function stateTaxPctFor(st, wages, filing) {
+    var w = wages > 0 ? wages : 75000;
+    if (st) return D.stateIncomeTaxPct(st, w, filing);
+    return states.reduce(function (s, k) { return s + D.stateIncomeTaxPct(k, w, filing); }, 0) / states.length;
+  }
+
+  // Rate chip in the header, placeholder, and source line all follow js/rate.js.
+  var rateDay = RATE.asOf ? new Date(RATE.asOf + 'T12:00:00Z') : null;
+  function rateDate(opts) { return rateDay ? rateDay.toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, opts)) : ''; }
+  var rateWeek = rateDay ? 'week of ' + rateDate({ month: 'short', day: 'numeric', year: 'numeric' }) : 'recent week';
+  if (rateDay) {
+    $('rateFact').innerHTML = '30-yr fixed avg <b>' + RATE.rate.toFixed(2) + '%</b> · Freddie Mac, ' + rateDate({ month: 'short', day: 'numeric' });
+    $('rateSource').textContent = 'Default rate: Freddie Mac weekly survey, 30-year fixed averaged ' + RATE.rate.toFixed(2) + '% on ' +
+      rateDate({ month: 'short', day: 'numeric', year: 'numeric' }) + '. Updated automatically each week.';
+  }
+  $('rate').placeholder = String(RATE.rate);
 
   var stateSel = $('state');
   stateSel.innerHTML = '<option value="">US average</option>' + states.map(function (k) {
@@ -48,7 +67,6 @@
     var filing = val('filing') || 'single';
     var sav = num('cashSavings'), sale = Math.max(0, num('saleCash') || 0);
 
-    var stateTaxDefault = st ? D.STATE_INCOME_TAX_PCT[st] : US.income;
     var taxDefault = st ? D.PROPERTY_TAX_PCT[st] : US.tax;
     // A ZIP in the chosen state switches property tax to that county's average.
     var county = SRC ? null : countyFor($('zip').value);
@@ -57,14 +75,19 @@
     var taxSource = num('taxPct') != null ? 'you' : county ? 'county' : st ? 'state' : 'us';
     var insDefault = st ? D.insurancePct(st) : US.ins;
 
-    var est = A.estimateTakeHome({
+    var estIn = {
       grossAnnual: grossAnnual, filing: filing,
       // 401(k) as a share of gross (%) or a household monthly amount ($); blank = 5% either way.
       k401Pct: k401Mode === 'pct' ? pick(num('k401Pct'), DEF.k401Pct) : DEF.k401Pct,
       k401Monthly: k401Mode === 'usd' ? pick(num('k401Pct'), grossAnnual * DEF.k401Pct / 100 / 12) : null,
       healthMonthly: pick(num('health'), DEF.health),
-      stateTaxPct: pick(num('stateTaxPct'), stateTaxDefault)
-    }, D);
+      stateTaxPct: 0
+    };
+    // State tax is figured on wages after 401(k) and health premiums, the same base the estimator taxes.
+    var pre = A.estimateTakeHome(estIn, D).parts;
+    var stateTaxDefault = stateTaxPctFor(st, pre.gross - pre.k401 - pre.health, filing);
+    estIn.stateTaxPct = pick(num('stateTaxPct'), stateTaxDefault);
+    var est = A.estimateTakeHome(estIn, D);
     var takeHomeEntered = (SRC || thMode !== 'known') ? null : num('takeHome');
     var takeHome = pick(takeHomeEntered, Math.max(0, est.monthly));
 
@@ -407,7 +430,7 @@
     $('payRow').classList.toggle('stack', joint);
     $('jointHint').hidden = !joint;
     setHTML('stateTaxUsing', i.stateTaxTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use ours', ' data-clear="stateTaxPct"')
-      : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] : 'US average') + ' flat rate (rough).');
+      : '<b>Using:</b> ' + (i.state ? D.STATE_NAMES[i.state] + ' 2026 brackets' + (D.LOCAL_INCOME_TAX_PCT[i.state] ? ' plus typical local tax' : '') : 'average of state 2026 brackets') + ' at your income (rough). Type your own if your city or county adds one.');
     var e = i.estimate.parts, math = '';
     if (i.grossAnnual) {
       if (thMode === 'estimate') {
@@ -451,7 +474,7 @@
 
     // 4 · Loan: rate source, PMI in words, whether cash is checked.
     setHTML('rateUsing', i.rateTyped ? '<b>Using:</b> your rate.' + linkBtn('clear', 'Use the national average', ' data-clear="rate"')
-      : '<b>Using:</b> national 30-year average (Freddie Mac, week of Dec 3, 2026), not adjusted for credit score. Type your quote to replace it.');
+      : '<b>Using:</b> national 30-year average (Freddie Mac, ' + rateWeek + '), not adjusted for credit score. Type your quote to replace it.');
     var pmiTyped = num('pmiPct') != null, pmiLine;
     if (pmiTyped) pmiLine = '<b>Using:</b> your rate of ' + pct(i.pmiRate * 100) + ' a year (under 20% down). Credit score is ignored.' + linkBtn('clear', 'Use credit score', ' data-clear="pmiPct"');
     else if (cf && cf.price > 0 && !cf.costs.pmiApplies) pmiLine = '<b>Using:</b> none. You\'re putting 20% or more down. Under 20%, it\'s set by your credit score.' + linkBtn('show-pmi', 'Enter my rate');
