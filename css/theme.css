@@ -55,3 +55,32 @@
 :root .suggest { background: var(--comfy-soft); border: 1px solid var(--comfy-line); }
 :root .money input { padding-left: 22px; }
 :root .pct input { padding-right: 26px; }
+
+/* ---------- Header G (Benny 12-09): soft wash, faint roofline, fact chips, check pills, M2 mark ---------- */
+:root .site-header { position: relative; overflow: hidden; background: linear-gradient(100deg, #fff 30%, var(--comfy-soft) 100%); }
+:root .site-header::after { content: ""; position: absolute; right: 300px; bottom: -2px; width: 300px; height: 100px; background: var(--comfy); opacity: .10; pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 150' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M10 150V95l45-38 45 38v55M60 150v-30h-12v30'/%3E%3Cpath d='M120 150V70l70-55 70 55v80M175 150v-40h30v40M140 95h20v18h-20zM220 95h20v18h-20z'/%3E%3Cpath d='M285 150V100l40-32 40 32v50'/%3E%3Cpath d='M385 150V80l60-48 60 48v70M430 150v-35h30v35'/%3E%3C/svg%3E") no-repeat bottom right / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 150' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M10 150V95l45-38 45 38v55M60 150v-30h-12v30'/%3E%3Cpath d='M120 150V70l70-55 70 55v80M175 150v-40h30v40M140 95h20v18h-20zM220 95h20v18h-20z'/%3E%3Cpath d='M285 150V100l40-32 40 32v50'/%3E%3Cpath d='M385 150V80l60-48 60 48v70M430 150v-35h30v35'/%3E%3C/svg%3E") no-repeat bottom right / contain; }
+:root .site-header .hin { position: relative; z-index: 1; padding: 26px 20px 22px; }
+:root .site-header .mark { width: 58px; height: 58px; border-radius: 16px; border: 0; color: #fff; background: linear-gradient(140deg, var(--comfy-light), var(--comfy-dark));
+  box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 2px 4px rgba(16,24,40,.10), 0 8px 18px var(--comfy-glow); }
+:root .site-header .eyebrow { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--comfy); margin: 0 0 6px; }
+:root .site-header .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+:root .site-header .facts > span { font-size: .8rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+:root .site-header .facts b { color: var(--comfy); font-weight: 700; }
+:root .site-header .trust { border-left: 0; gap: 8px; align-items: flex-start; }
+:root .site-header .trust li { background: #fff; border: 1px solid var(--comfy-line); border-radius: 999px; padding: 5px 12px 5px 8px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+:root .site-header .trust svg { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--comfy); color: #fff; }
+@media (max-width: 1100px) { :root .site-header::after { display: none; } }
+@media (max-width: 900px) {
+  :root .site-header .trust { padding-top: 12px; gap: 6px 8px; }
+  :root .site-header .facts > span { font-size: .76rem; }
+}
+@media (max-width: 600px) {
+  /* Phones: keep the header short so the form starts on the first screen. */
+  :root .site-header .facts { display: none; }
+  :root .site-header .eyebrow { font-size: .66rem; margin-bottom: 4px; }
+  :root .site-header .hin { padding: 18px 16px 14px; }
+  :root .site-header .trust li { font-size: .74rem; padding: 3px 9px 3px 5px; box-shadow: none; }
+  :root .site-header .trust svg { width: 14px; height: 14px; }
+}
