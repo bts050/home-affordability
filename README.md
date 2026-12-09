@@ -33,7 +33,6 @@ so the page makes no outside requests.
 | File | What it is |
 |---|---|
 | `index.html` | The page |
-| `terms.html` | Terms of Use (linked from the footer) |
 | `tools/build.js` | Builds the minified `dist/` that gets hosted |
 | `css/styles.css` | Base layout and styling |
 | `css/theme.css` | The page's look, brand colour variables, font declarations |

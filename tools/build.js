@@ -14,7 +14,7 @@ const esbuild = require('esbuild');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
-const PAGES = ['index.html', 'terms.html'];
+const PAGES = ['index.html'];
 const DIRS = { js: '.js', css: '.css' };
 const COPY_DIRS = ['fonts'];
 
