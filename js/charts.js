@@ -67,7 +67,7 @@
     ];
     rows.forEach(function (r) { r.total = r.parts.reduce(function (a, p) { return a + p.value; }, 0); });
     var used = SERIES.filter(function (s) { return rows.some(function (r) { return r.parts.some(function (p) { return p.label === s.label && p.value > 0; }); }); });
-    var W = width(host), labelW = 92, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10) + (comfyBind(d).kind !== 'budget' ? 10 : 0);
+    var W = width(host), labelW = 104, rowH = 26, gap = 26, top = 18, H = top + rows.length * (rowH + gap) + (d.rent ? 6 : -10) + (comfyBind(d).kind !== 'budget' ? 10 : 0);
     var bind = comfyBind(d);
     // Budget doesn't bind: no Limit tick on comfortable; a grey budget tick shows the unused room instead.
     if (bind.kind !== 'budget') { rows[1].limit = bind.kind === 'bank' ? c.total - c.maintenance : null; rows[1].budgetTick = true; }
@@ -153,14 +153,14 @@
     if (have != null) {
       var after = have - down - cc;
       steps = [
-        { label: 'Your savings', short: 'Savings', from: 0, to: have, color: '#5b6475', total: true, unit: '' },
+        { label: d.i.saleCash ? 'Savings + home sale' : 'Your savings', short: d.i.saleCash ? 'Total cash' : 'Savings', from: 0, to: have, color: '#5b6475', total: true, unit: '' },
         { label: 'Down payment', short: 'Down', from: have, to: have - down, color: '#257de0', unit: '' },
         { label: 'Closing costs', short: 'Closing', from: have - down, to: after, color: '#f47230', unit: '' },
         { label: 'Left after closing', short: 'After closing', from: 0, to: Math.max(0, after), color: '#8a93a3', total: true, unit: '' },
         { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: Math.max(0, after), to: Math.max(0, after - res), color: '#00b894', keep: true, unit: '' },
         { label: 'Spare after the reserve', short: 'Spare', from: 0, to: Math.max(0, after - res), color: '#c3c8d0', total: true, unit: '', limit: comfyBind(d).kind === 'cash' }
       ];
-      waterfall(host, steps, 'Savings ' + usd(have) + ': ' + usd(after) + ' left after closing, ' + usd(res) + ' suggested reserve', { at: 4, left: 'Cash to close', right: 'Cash to keep' });
+      waterfall(host, steps, (d.i.saleCash ? 'Savings and home sale ' : 'Savings ') + usd(have) + ': ' + usd(after) + ' left after closing, ' + usd(res) + ' suggested reserve', { at: 4, left: 'Cash to close', right: 'Cash to keep' });
     } else {
       steps = [
         { label: 'Down payment', short: 'Down', from: 0, to: down, color: '#257de0', plus: true, unit: '' },
@@ -251,10 +251,13 @@
     var down = d.i.down, have = d.i.cashSavings, cc = d.c.closingCosts, res = d.c.reserve, rows = [];
     var cashBinds = comfyBind(d).kind === 'cash';
     var ccLabel = 'Closing costs (' + Math.round(d.i.closingRate * 1000) / 10 + '%)';
-    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Cash to keep in tab 4.'), (have != null ? '−' : '') + usd(res)];
+    var keepRow = ['Emergency reserve, ' + d.i.reserveMonths + ' mo' + tag('suggested', 'Our safety-net suggestion, not a lender requirement: months of essential spending left in the bank. Change it under Loan & Cash.'), (have != null ? '−' : '') + usd(res)];
     rows.push(cls(['Cash to close', ''], 'group'));
     if (have != null) {
-      rows.push(['Your savings', usd(have)]);
+      if (d.i.saleCash) {
+        rows.push(['Your savings', usd(d.i.savingsOnly || 0)]);
+        rows.push(['Cash from home sale', '+' + usd(d.i.saleCash)]);
+      } else rows.push(['Your savings', usd(have)]);
       rows.push(['Down payment', '−' + usd(down)]);
       rows.push([ccLabel, '−' + usd(cc)]);
       rows.push(cls(['Left after closing', usd(have - down - cc)], 'subtotal'));
@@ -269,7 +272,7 @@
       rows.push(keepRow);
       rows.push(cls(['Savings this needs', usd(down + cc + res)], 'total'));
     }
-    table(host, null, rows, have == null ? 'Enter your total savings in tab 1 to check that this fits.'
+    table(host, null, rows, have == null ? 'Enter your total savings to check that this fits.'
       : cashBinds ? 'Your savings cover closing, and what\'s left only just covers the suggested reserve. That is what caps Fits your budget.' : '');
   }
   function rateTable(host, d) {
@@ -302,7 +305,20 @@
     var w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) { if (MONEY.test(n.nodeValue)) { MONEY.lastIndex = 0; n.nodeValue = n.nodeValue.replace(MONEY, '—'); } MONEY.lastIndex = 0; }
   }
-  function renderAll() { document.querySelectorAll('[data-card]').forEach(renderCard); }
+  // One breakdown shows at a time (tabs above the grid); only the visible one is drawn, at its real width.
+  function activeCards() {
+    var g = document.querySelector('.grid[data-tab]');
+    return g ? g.querySelectorAll('[data-card="' + g.dataset.tab + '"]') : document.querySelectorAll('[data-card]');
+  }
+  function renderAll() { [].forEach.call(activeCards(), renderCard); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-card-tab]');
+    if (!t) return;
+    var g = document.querySelector('.grid[data-tab]');
+    g.dataset.tab = t.dataset.cardTab;
+    document.querySelectorAll('[data-card-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+    renderAll();
+  });
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('[data-view-btn]');

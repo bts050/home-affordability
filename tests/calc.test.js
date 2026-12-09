@@ -199,3 +199,13 @@ test('PMI by credit score: every row has 4 tiers, lower scores never pay less', 
   }
   assert.deepEqual(Data.pmiTiersFor('bogus'), Data.pmiTiersFor('720-739'));
 });
+
+test('401(k) as a monthly dollar amount matches the same amount as a percent', () => {
+  const base = { grossAnnual: 120000, filing: 'mfj', healthMonthly: 300, stateTaxPct: 4 };
+  const pct = Afford.estimateTakeHome(Object.assign({ k401Pct: 6 }, base), Data);
+  const usd = Afford.estimateTakeHome(Object.assign({ k401Pct: 99, k401Monthly: 600 }, base), Data);
+  assert.ok(Math.abs(pct.annual - usd.annual) < 0.01);
+  assert.equal(usd.parts.k401, 7200);
+  const capped = Afford.estimateTakeHome(Object.assign({ k401Monthly: 50000 }, base), Data);
+  assert.equal(capped.parts.k401, 120000);
+});
