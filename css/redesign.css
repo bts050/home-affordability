@@ -45,7 +45,11 @@
 .result-line:empty { display: none; }
 
 /* Example numbers on first visit: a quiet tag on each field until the user changes it. */
-.field.is-example input { color: #6b7482; }
+/* Grey = a number we filled in (example or default); your own numbers are darker and medium weight. */
+.field.is-example input, #calc input::placeholder { color: #9aa1ad; }
+#calc input:not(:placeholder-shown) { font-weight: 500; }
+#calc .field.is-example input { font-weight: 400; }
+.field.is-example .money::before, .money:has(input:placeholder-shown)::before { color: #9aa1ad; }
 .example-note b { color: var(--comfy); }
 
 /* ---------- Right: one result card ---------- */
