@@ -1,0 +1,60 @@
+/* The page's look (corporate, compact). Fonts are self-hosted (SIL Open Font License, see fonts/):
+   the page makes no outside requests.
+
+   REBRANDING FOR A PARTNER: change --comfy (the one brand accent) and, if wanted, --brandbar.
+   Every lighter/darker shade below is mixed from --comfy, so one hex is enough.
+   The same can be done without editing files: ?accent=1f5fa8&bar=16202c in the URL.
+   Chart series colours and the gold "Limit" marks are fixed on purpose: they carry meaning. */
+@font-face { font-family: "IBM Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url(../fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --ink: #16202c; --muted: #56606d; --line: #dfe3e8; --bg: #eef1f4; --panel: #fff; --radius: 6px;
+  --comfy: #1f5fa8;      /* brand accent: Fits your budget card, buttons, tabs, charts' Fits your budget marks */
+  --brandbar: #16202c;   /* partner brand bar background */
+  --comfy-soft:  color-mix(in srgb, var(--comfy) 9%, #fff);   /* note backgrounds */
+  --comfy-line:  color-mix(in srgb, var(--comfy) 25%, #fff);  /* note borders */
+  --comfy-light: color-mix(in srgb, var(--comfy) 88%, #fff);  /* Fits your budget card gradient */
+  --comfy-dark:  color-mix(in srgb, var(--comfy) 82%, #000);
+  --comfy-glow:  color-mix(in srgb, var(--comfy) 28%, transparent);
+  font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 15px;
+}
+/* Brand bar shows only when a partner name is given (?brand=...). */
+.brandbar { display: none; }
+:root.has-brand .brandbar { display: block; }
+:root .brandbar { background: var(--brandbar); color: #fff; }
+:root .brandbar .inner { max-width: 1240px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9rem; }
+:root .brandbar .logo { width: 26px; height: 26px; border-radius: 6px; background: var(--comfy); display: grid; place-items: center; font-weight: 700; }
+:root .site-header { max-width: none; margin: 0 0 18px; padding: 0; background: #fff; border-top: 4px solid var(--comfy); border-bottom: 1px solid var(--line); }
+:root .site-header .hin { max-width: 1240px; margin: 0 auto; padding: 24px 20px 20px; display: flex; align-items: center; gap: 18px; }
+:root .site-header .mark { flex: none; width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; color: var(--comfy); background: var(--comfy-soft); border: 1px solid var(--comfy-line); }
+:root .site-header .htxt { flex: 1 1 auto; min-width: 0; }
+:root .site-header h1 { font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.01em; margin: 0 0 6px; }
+:root .site-header .trust { flex: none; list-style: none; margin: 0; padding: 0 0 0 22px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+:root .site-header .trust li { display: flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+:root .site-header .trust svg { color: var(--comfy); }
+@media (max-width: 900px) {
+  :root .site-header .hin { flex-wrap: wrap; }
+  :root .site-header .mark { display: none; }
+  :root .site-header .trust { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+:root .site-header em { font-style: normal; color: var(--comfy); }
+:root .lede { font-size: .98rem; }
+:root .panel, :root .card { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+:root .card h2 { font-weight: 600; letter-spacing: .08em; font-size: .7rem; }
+:root .card .price { font-weight: 600; letter-spacing: -0.02em; }
+:root .card.comfy { border: 0; background: linear-gradient(135deg, var(--comfy-light) 0%, var(--comfy-dark) 100%); box-shadow: 0 2px 4px rgba(16,24,40,.08), 0 10px 24px var(--comfy-glow); }
+:root .card.comfy h2, :root .card.comfy .price, :root .card.comfy .sub { color: #fff; }
+:root .card.comfy .sub { opacity: .9; }
+:root .card.comfy .basis { margin: -2px 0 6px; font-size: .78rem; font-weight: 600; color: #fff; opacity: .8; }
+:root .input-tabs [role="tab"] { font-weight: 500; font-size: .84rem; padding: 8px 6px; flex: 1 1 auto; }
+:root .input-tabs [role="tab"][aria-selected="true"] { color: var(--comfy); border-bottom-color: var(--comfy); }
+:root input, :root select { border-radius: 4px; padding: 8px 10px; font-size: .95rem; }
+:root .field { margin-bottom: 10px; }
+:root .card-head h3 { font-weight: 600; font-size: .92rem; }
+:root .view-toggle button[aria-pressed="true"] { background: var(--comfy); color: #fff; }
+:root .suggest { background: var(--comfy-soft); border: 1px solid var(--comfy-line); }
+:root .money input { padding-left: 22px; }
+:root .pct input { padding-right: 26px; }

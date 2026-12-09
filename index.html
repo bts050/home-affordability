@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How much home can you actually afford?</title>
+  <meta name="description" content="Compare what a lender will approve with what your take-home pay can comfortably carry. Runs entirely in your browser; nothing you enter is stored or sent.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div class="brandbar"><div class="inner"><span class="logo" id="brandLogo">F</span> <span id="brandName">Your firm name</span></div></div>
+  <header class="site-header">
+    <div class="hin">
+      <div class="mark"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg></div>
+      <div class="htxt">
+        <h1>How much home can you <em>actually</em> afford?</h1>
+        <p class="lede">Lenders size your loan off gross income. You pay your mortgage from take-home pay. This shows both.</p>
+      </div>
+      <ul class="trust" aria-label="About this calculator">
+        <li><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Free</li>
+        <li><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Private: nothing leaves your browser</li>
+        <li><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>No sign-up</li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form id="calc" class="panel inputs" autocomplete="off" novalidate>
+      <div class="input-tabs" role="tablist" aria-label="Inputs">
+        <button type="button" role="tab" id="tab-you" aria-controls="pane-you" aria-selected="true" tabindex="0">1 · You</button>
+        <button type="button" role="tab" id="tab-budget" aria-controls="pane-budget" aria-selected="false" tabindex="-1">2 · Budget</button>
+        <button type="button" role="tab" id="tab-home" aria-controls="pane-home" aria-selected="false" tabindex="-1">3 · Home</button>
+        <button type="button" role="tab" id="tab-loan" aria-controls="pane-loan" aria-selected="false" tabindex="-1">4 · Loan &amp; cash</button>
+      </div>
+
+      <!-- 1 · You -->
+      <div class="tabpane" role="tabpanel" id="pane-you" aria-labelledby="tab-you">
+        <p class="q">What do you earn and have saved?</p>
+        <label class="field" for="income">
+          <span>Household income before tax<button type="button" class="tip" aria-label="About income" data-tip="Gross pay for everyone who'll be on the loan, before taxes and paycheck deductions. Lenders size your loan from this number.">?</button></span>
+          <span class="combo">
+            <span class="money"><input id="income" inputmode="decimal" placeholder="e.g. 100,000"></span>
+            <select id="incomePeriod" aria-label="Income period">
+              <option value="year">per year</option>
+              <option value="month">per month</option>
+            </select>
+          </span>
+        </label>
+        <label class="field" for="down">
+          <span>Down payment<button type="button" class="tip" aria-label="About down payment" data-tip="Cash you put toward the price up front. Under 20% down usually adds mortgage insurance (PMI).">?</button></span>
+          <span class="money"><input id="down" inputmode="decimal" placeholder="0"></span>
+        </label>
+        <label class="field" for="cashSavings">
+          <span>Total savings you could use <span class="opt">optional</span><button type="button" class="tip" aria-label="About savings" data-tip="All the cash you could put toward buying, including the down payment. Leave out retirement accounts. We check it covers the down payment, closing costs and an emergency reserve.">?</button></span>
+          <span class="money"><input id="cashSavings" inputmode="decimal" placeholder="Not checked"></span>
+        </label>
+        <label class="field" for="debts">
+          <span>Monthly debt payments<button type="button" class="tip" aria-label="About debts" data-tip="Minimum monthly payments on car loans, student loans, credit cards and child support. Not rent, and not utilities.">?</button></span>
+          <span class="money"><input id="debts" inputmode="decimal" placeholder="0"></span>
+          <small>Car, student loans, card minimums, child support.</small>
+        </label>
+        <label class="field" for="zip">
+          <span>ZIP code where you'd buy <span class="opt">optional</span><button type="button" class="tip" aria-label="About ZIP code" data-tip="Sets your state and your county's average property tax. Nothing you type leaves your browser.">?</button></span>
+          <input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 60601">
+        </label>
+        <p class="using" id="zipHint" aria-live="polite"></p>
+        <label class="field" for="state" id="stateWrap"><span>State</span><select id="state"></select></label>
+        <p class="hint">That's all you need for an answer. Tabs 2–4 let you fine-tune; blank fields use the grey defaults.</p>
+      </div>
+
+      <!-- 2 · Budget -->
+      <div class="tabpane" role="tabpanel" id="pane-budget" aria-labelledby="tab-budget" hidden>
+        <p class="q">What's left for housing each month?</p>
+        <p class="field-label">Your take-home pay<button type="button" class="tip" aria-label="About take-home pay" data-tip="What lands in your bank account each month after taxes, 401(k) and health insurance come out. Your mortgage gets paid from this, not from gross pay.">?</button></p>
+        <div class="seg" role="group" aria-label="Take-home pay">
+          <button type="button" data-th="estimate" aria-pressed="true">Estimate it for me</button>
+          <button type="button" data-th="known" aria-pressed="false">I know my take-home</button>
+        </div>
+        <div id="thKnown" hidden>
+          <label class="field" for="takeHome">
+            <span>Monthly take-home pay</span>
+            <span class="money"><input id="takeHome" inputmode="decimal" placeholder=""></span>
+            <small>All earners on the loan, combined.</small>
+          </label>
+        </div>
+        <div id="thEstimate">
+          <div class="row">
+            <label class="field" for="filing">
+              <span>Tax filing status</span>
+              <select id="filing">
+                <option value="single">Single</option>
+                <option value="mfj">Married, jointly</option>
+              </select>
+            </label>
+            <label class="field" for="stateTaxPct"><span>State + local tax<button type="button" class="tip" aria-label="About state income tax" data-tip="A flat rough rate for your state. Leave blank to use ours, or type your own if you know it.">?</button></span><span class="pct"><input id="stateTaxPct" inputmode="decimal" placeholder=""></span></label>
+          </div>
+          <p class="using" id="stateTaxUsing"></p>
+          <div class="row">
+            <label class="field" for="k401Pct"><span>401(k)<button type="button" class="tip" aria-label="About 401(k)" data-tip="The share of gross pay you put into a 401(k) or similar plan. It comes out before you're paid.">?</button></span><span class="pct"><input id="k401Pct" inputmode="decimal" placeholder="5"></span></label>
+            <label class="field" for="health"><span>Health ins. / mo<button type="button" class="tip" aria-label="About health insurance" data-tip="What your paycheck pays for health, dental and vision coverage each month.">?</button></span><span class="money"><input id="health" inputmode="decimal" placeholder="200"></span></label>
+          </div>
+        </div>
+        <div class="math" id="budgetMath" aria-live="polite"></div>
+        <p class="using" id="spendUsing"></p>
+        <div id="spendFields" hidden>
+          <label class="field" for="nonHousing">
+            <span>Living expenses / mo<button type="button" class="tip" aria-label="About living expenses" data-tip="Everything except housing and debts: food, utilities, transport, childcare, phone, fun.">?</button></span>
+            <span class="money"><input id="nonHousing" inputmode="decimal" placeholder=""></span>
+          </label>
+          <div class="row">
+            <label class="field" for="savingsGoal"><span>Savings beyond 401(k)<button type="button" class="tip" aria-label="About savings" data-tip="Money you set aside each month on top of your 401(k): IRA, brokerage, college, a car fund.">?</button></span><span class="money"><input id="savingsGoal" inputmode="decimal"></span></label>
+            <label class="field" for="buffer"><span>Cushion<button type="button" class="tip" aria-label="About cushion" data-tip="Breathing room each month for surprises, so the house doesn't take every last dollar.">?</button></span><span class="money"><input id="buffer" inputmode="decimal"></span></label>
+          </div>
+        </div>
+        <label class="field" for="rent">
+          <span>Rent you pay now <span class="opt">optional, for comparison only</span></span>
+          <span class="money"><input id="rent" inputmode="decimal" placeholder=""></span>
+        </label>
+      </div>
+
+      <!-- 3 · Home -->
+      <div class="tabpane" role="tabpanel" id="pane-home" aria-labelledby="tab-home" hidden>
+        <p class="q">What will the home cost to own?</p>
+        <label class="field" for="taxPct"><span>Property tax / yr<button type="button" class="tip" aria-label="About property tax" data-tip="Yearly tax on the home, as a share of its price. Averages are what owners actually pay; a recent buyer can pay more.">?</button></span><span class="pct"><input id="taxPct" inputmode="decimal" placeholder=""></span></label>
+        <p class="using" id="taxUsing"></p>
+        <label class="field" for="insPct"><span>Homeowners insurance / yr<button type="button" class="tip" aria-label="About homeowners insurance" data-tip="Insurance on the house itself, as a share of its price. Not the same as mortgage insurance (PMI).">?</button></span><span class="pct"><input id="insPct" inputmode="decimal" placeholder=""></span></label>
+        <p class="using" id="insUsing"></p>
+        <label class="field" for="hoa"><span>HOA dues / mo<button type="button" class="tip" aria-label="About HOA dues" data-tip="Monthly homeowners-association fee, common for condos and planned communities. Zero if there isn't one.">?</button></span><span class="money"><input id="hoa" inputmode="decimal" placeholder="0"></span></label>
+        <label class="field" for="maintPct"><span>Maintenance / yr<button type="button" class="tip" aria-label="About maintenance" data-tip="Repairs and upkeep: roof, furnace, appliances. About 1% of the price a year is a common rule of thumb.">?</button></span><span class="pct"><input id="maintPct" inputmode="decimal" placeholder="1"></span>
+          <small>Lenders ignore it, so it only lowers <b>Fits your budget</b>.</small></label>
+        <div class="math" id="homeMath"></div>
+      </div>
+
+      <!-- 4 · Loan -->
+      <div class="tabpane" role="tabpanel" id="pane-loan" aria-labelledby="tab-loan" hidden>
+        <p class="q">What will the loan and closing take?</p>
+        <div class="row">
+          <label class="field" for="rate"><span>Interest rate<button type="button" class="tip" aria-label="About interest rate" data-tip="Yearly rate on the loan. We use the national weekly average; a lender's quote for you may be higher or lower.">?</button></span><span class="pct"><input id="rate" inputmode="decimal" placeholder="7.2"></span></label>
+          <label class="field" for="years"><span>Term<button type="button" class="tip" aria-label="About term" data-tip="Years to pay off the loan. Shorter terms cost more each month but much less interest overall.">?</button></span><select id="years"><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select></label>
+        </div>
+        <p class="using" id="rateUsing"></p>
+        <label class="field" for="score">
+          <span>Mortgage insurance (PMI): credit score<button type="button" class="tip" aria-label="About PMI and credit score" data-tip="PMI protects the lender when you put less than 20% down; you pay it monthly until you reach about 20% equity. Here your credit score sets the PMI rate only. Lenders also price your interest rate by score, so enter your own quoted rate if you have one.">?</button></span>
+          <select id="score">
+            <option value="760+">760 or higher</option>
+            <option value="740-759">740–759</option>
+            <option value="720-739" selected>720–739 (typical)</option>
+            <option value="700-719">700–719</option>
+            <option value="680-699">680–699</option>
+            <option value="660-679">660–679</option>
+            <option value="640-659">640–659</option>
+            <option value="620-639">620–639</option>
+          </select>
+        </label>
+        <p class="using" id="pmiUsing"></p>
+        <div id="pmiField" hidden>
+          <label class="field" for="pmiPct"><span>Your PMI rate / yr</span><span class="pct"><input id="pmiPct" inputmode="decimal" placeholder=""></span></label>
+        </div>
+        <div class="row cash-split">
+          <div>
+            <p class="group-label">Cash to close</p>
+            <p class="sub-label">Paid when you buy</p>
+            <label class="field" for="closingPct"><span>Closing costs<button type="button" class="tip" aria-label="About closing costs" data-tip="One-time fees to buy: lender fees, title, appraisal, prepaid taxes. Often 2–5% of the price.">?</button></span><span class="pct"><input id="closingPct" inputmode="decimal" placeholder="3"></span></label>
+          </div>
+          <div class="keep">
+            <p class="group-label">Cash to keep</p>
+            <p class="sub-label">Suggested, optional</p>
+            <label class="field" for="reserveMonths"><span>Reserve<button type="button" class="tip" aria-label="About emergency reserve" data-tip="Our safety-net suggestion, not a lender requirement: months of essential spending (living costs, debts and the new house payment) left in the bank after you buy. Set to 0 to skip it.">?</button></span><span class="unit" data-unit="months"><input id="reserveMonths" inputmode="decimal" placeholder="6"></span></label>
+          </div>
+        </div>
+        <p class="using" id="cashUsing"></p>
+        <div class="math" id="cashMath"></div>
+        <details class="adv">
+          <summary>Lender rules (Lender max only)</summary>
+          <div class="row">
+            <label class="field" for="frontDti"><span>Housing ÷ gross<button type="button" class="tip" aria-label="About housing ratio" data-tip="Most a lender lets the house payment be, as a share of gross income. 28% is the classic guideline.">?</button></span><span class="pct"><input id="frontDti" inputmode="decimal" placeholder="28"></span></label>
+            <label class="field" for="backDti"><span>All debts ÷ gross<button type="button" class="tip" aria-label="About debt ratio" data-tip="Most a lender lets the house payment plus all other debt payments be, as a share of gross income. 36% is the classic guideline.">?</button></span><span class="pct"><input id="backDti" inputmode="decimal" placeholder="36"></span></label>
+          </div>
+          <p class="hint">These only change <b>Lender max</b>.</p>
+        </details>
+      </div>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <p class="start-pill" id="intro"><span><b>← Enter your income to fill this in.</b> <span class="muted">Nothing you type leaves your browser.</span></span></p>
+
+      <div class="pin">
+        <div class="headline">
+          <article class="card bank">
+            <h2>Lender max</h2>
+            <p class="price" id="bankPrice">—</p>
+            <p class="sub" id="bankSub"></p>
+          </article>
+          <article class="card comfy">
+            <h2>Fits your budget</h2>
+            <p class="price" id="comfyPrice">—</p>
+            <p class="basis">Based on your take-home pay and spending.</p>
+            <p class="sub" id="comfySub"></p>
+          </article>
+        </div>
+        <p class="gap" id="gapText"></p>
+      </div>
+
+      <div class="why" id="whyNote" hidden></div>
+      <p class="suggest" id="suggestNote" hidden></p>
+      <p class="assume" id="assumeNote" hidden></p>
+      <ul class="whatif" id="whatIf"></ul>
+      <ul class="notes" id="notes"></ul>
+
+      <div id="details">
+        <div class="details-head">
+          <h2>The breakdown</h2>
+          <div class="view-toggle" role="group" aria-label="Show all four cards as">
+            <button type="button" data-view-btn="chart" aria-pressed="true">Charts</button>
+            <button type="button" data-view-btn="table" aria-pressed="false">Tables</button>
+          </div>
+        </div>
+        <div class="grid" data-view="chart">
+        <section class="panel result-card" data-card="cost" data-view="chart">
+          <div class="card-head">
+            <h3>Monthly cost of each home</h3>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="budget" data-view="chart">
+          <div class="card-head">
+            <h3>Where your take-home goes</h3>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="cash" data-view="chart">
+          <div class="card-head">
+            <h3>Cash to close, and to keep</h3>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        <section class="panel result-card" data-card="rate" data-view="chart">
+          <div class="card-head">
+            <h3>Price at different rates</h3>
+          </div>
+          <div class="card-body"></div>
+        </section>
+        </div>
+
+        <details class="panel assumptions">
+          <summary>Assumptions and sources</summary>
+          <ul id="assumptions"></ul>
+        <ul class="sources">
+          <li>Federal tax: 2026 brackets and standard deduction, <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" target="_blank" rel="noopener">IRS</a>. Social Security wage base $184,500, <a href="https://www.ssa.gov/OACT/COLA/cbbdet.html" target="_blank" rel="noopener">SSA</a>.</li>
+          <li>Property tax with a ZIP code: county average effective rate (median tax paid ÷ median home value), Census ACS 2020–2024, compiled by <a href="https://countypropertytaxes.com/">County Property Taxes</a> (CC BY 4.0). ZIP to county from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0); a ZIP that crosses county lines uses its main county.</li>
+          <li>Property tax without a ZIP: state average effective rates, NAHB analysis of Census 2024 ACS.</li>
+          <li>Insurance: state average premiums for $400k dwelling coverage, NerdWallet (May 2026), scaled to price.</li>
+          <li>PMI: Arch MI rate card by credit score and down payment (Nov 2026), via <a href="https://themortgagereports.com/137624/pmi-rates-by-credit-score" target="_blank" rel="noopener">The Mortgage Reports</a>. One insurer, not a quote.</li>
+          <li>Default rate: Freddie Mac weekly survey, 30-year fixed averaged 7.21% on Dec 3, 2026.</li>
+          <li>State income tax is a single flat approximation per state, not the real brackets.</li>
+        </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Estimate only, not financial advice.</strong> Results depend on your inputs and on average data that may not match your area or situation. Talk to a lender and a financial professional before you buy. Nothing you type leaves your browser: no accounts, no tracking, nothing stored.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
