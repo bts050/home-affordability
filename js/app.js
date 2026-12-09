@@ -134,7 +134,10 @@
     var empty = !i.grossAnnual;
     var results = document.querySelector('.results');
     $('intro').hidden = !empty;
-    $('exampleNote').hidden = empty || !document.querySelector('#calc [data-example]');
+    // While example numbers show, the line under the big number says so (same spot, so nothing shifts).
+    var isExample = !empty && !!document.querySelector('#calc [data-example]');
+    $('exampleNote').hidden = !isExample;
+    $('basisText').hidden = isExample;
     results.classList.toggle('preview', empty);
     $('gapText').hidden = empty;
     $('whatIf').hidden = empty;
