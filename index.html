@@ -3,19 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How much home can you actually afford?</title>
-  <meta name="description" content="Compare what a lender will approve with what your take-home pay can comfortably carry. Runs entirely in your browser; nothing you enter is stored or sent.">
+  <title>Home Bearing: Home Affordability Calculator</title>
+  <meta name="description" content="Home Bearing home affordability calculator. Compare what a lender will approve with what your take-home pay can comfortably carry. Runs entirely in your browser; nothing you enter is stored or sent.">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/redesign.css">
 </head>
 <body>
-  <div class="brandbar"><div class="inner"><span class="logo" id="brandLogo">F</span> <span id="brandName">Your firm name</span></div></div>
+  <!-- Top bar: Home Bearing by default. With ?brand=Name the partner's name takes it over and the tagline becomes "Powered by Home Bearing". -->
+  <div class="brandbar"><div class="inner"><span class="logo" id="brandLogo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M16.2 11.6 13.3 16.7 10.7 13.7z" fill="currentColor" stroke-width="1.3"/><path d="M7.9 18.7 10.7 13.7 13.3 16.7z" stroke-width="1.3"/></svg></span><span class="bname" id="brandName">Home <b>Bearing</b></span><span class="btag" id="brandTag">Know your real number</span></div></div>
   <header class="site-header">
     <div class="hin">
-      <div class="mark"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="m8.8 14.2 2.3 2.3 4.3-4.6" stroke-width="2.3"/></svg></div>
       <div class="htxt">
-        <span class="eyebrow">Home affordability calculator</span>
         <h1>How much home can you <em>actually</em> afford?</h1>
         <p class="lede">Lenders size your loan off gross income. You pay your mortgage from take-home pay. This shows both.</p>
         <!-- Fact chips. The rate chip is filled from js/rate.js (weekly GitHub Action); the text here is only a fallback. -->
@@ -30,6 +29,7 @@
         <li><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Private: nothing leaves your browser</li>
         <li><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>No sign-up</li>
       </ul>
+      <p class="powered">Powered by Home Bearing</p>
     </div>
   </header>
 
