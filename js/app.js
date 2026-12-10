@@ -619,8 +619,8 @@
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); });
 
   // Partner branding from the URL, e.g. ?brand=Acme%20Home%20Advisors&accent=1f5fa8&bar=16202c
-  // brand: shows the brand bar with that name. accent: the one brand colour (every shade is mixed from it).
-  // bar: brand bar background. Colours must be 6-digit hex; anything else is ignored.
+  // brand: puts that name in the top bar (in place of Home Bearing). accent: the one brand colour (every shade is mixed from it).
+  // bar: top bar background (default: a dark shade of the accent). Colours must be 6-digit hex; anything else is ignored.
   function param(k) {
     var m = location.search.match(new RegExp('[?&]' + k + '=([^&]*)'));
     if (!m) return '';
@@ -630,6 +630,7 @@
   if (brand) {
     $('brandName').textContent = brand;
     $('brandLogo').textContent = brand.charAt(0).toUpperCase();
+    $('brandTag').textContent = 'Powered by Home Bearing';
     html.classList.add('has-brand');
   }
   [['accent', '--comfy'], ['bar', '--brandbar']].forEach(function (x) {

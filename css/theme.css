@@ -10,7 +10,7 @@
 :root {
   --ink: #16202c; --muted: #56606d; --line: #dfe3e8; --bg: #eef1f4; --panel: #fff; --radius: 6px;
   --comfy: #1f5fa8;      /* brand accent: Fits your budget card, buttons, tabs, charts' Fits your budget marks */
-  --brandbar: #16202c;   /* partner brand bar background */
+  --brandbar: color-mix(in srgb, var(--comfy) 82%, #000);   /* top bar background: dark shade of the accent unless ?bar= sets it */
   --comfy-soft:  color-mix(in srgb, var(--comfy) 9%, #fff);   /* note backgrounds */
   --comfy-line:  color-mix(in srgb, var(--comfy) 25%, #fff);  /* note borders */
   --comfy-light: color-mix(in srgb, var(--comfy) 88%, #fff);  /* Fits your budget card gradient */
@@ -18,13 +18,30 @@
   --comfy-glow:  color-mix(in srgb, var(--comfy) 28%, transparent);
   font-family: "Geist", system-ui, sans-serif; font-size: 15px;
 }
-/* Brand bar shows only when a partner name is given (?brand=...). */
-.brandbar { display: none; }
-:root.has-brand .brandbar { display: block; }
+/* Top bar (Benny 12-10): Home Bearing name + tagline on the accent colour. A partner (?brand=) takes it over. */
 :root .brandbar { background: var(--brandbar); color: #fff; }
-:root .brandbar .inner { max-width: 1240px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9rem; }
-:root .brandbar .logo { width: 26px; height: 26px; border-radius: 6px; background: var(--comfy); display: grid; place-items: center; font-weight: 700; }
-:root .site-header { max-width: none; margin: 0 0 18px; padding: 0; background: #fff; border-top: 4px solid var(--comfy); border-bottom: 1px solid var(--line); }
+:root .brandbar .inner { max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+:root .brandbar .logo { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--comfy); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
+:root .brandbar .bname { font-size: 1.25rem; font-weight: 800; letter-spacing: -.015em; }
+:root .brandbar .bname b { font-weight: 500; }
+:root.has-brand .brandbar .bname { font-weight: 700; }
+:root .brandbar .btag { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+:root .brandbar .btag::before { content: ""; width: 28px; height: 2px; background: rgba(255,255,255,.55); }
+:root.has-brand .brandbar .btag { font-size: .66rem; opacity: .75; }
+:root .site-header .powered { display: none; }
+html.embed:not(.has-brand) .brandbar { display: none; }
+@media (max-width: 600px) {
+  :root .brandbar .inner { padding: 10px 16px; gap: 10px; }
+  :root .brandbar .logo { width: 30px; height: 30px; border-radius: 8px; }
+  :root .brandbar .logo svg { width: 20px; height: 20px; }
+  :root .brandbar .bname { font-size: 1.1rem; }
+  :root .brandbar .btag { font-size: .6rem; letter-spacing: .1em; gap: 6px; }
+  :root .brandbar .btag::before { width: 12px; }
+  /* Partner on a phone: "Powered by" moves under the trust pills so the firm name has room. */
+  :root.has-brand .brandbar .btag { display: none; }
+  :root.has-brand .site-header .powered { display: block; flex-basis: 100%; margin: 8px 0 0; font-size: .7rem; color: var(--muted); }
+}
+:root .site-header { max-width: none; margin: 0 0 18px; padding: 0; background: #fff; border-bottom: 1px solid var(--line); }
 :root .site-header .hin { max-width: 1240px; margin: 0 auto; padding: 24px 20px 20px; display: flex; align-items: center; gap: 18px; }
 :root .site-header .mark { flex: none; width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; color: var(--comfy); background: var(--comfy-soft); border: 1px solid var(--comfy-line); }
 :root .site-header .htxt { flex: 1 1 auto; min-width: 0; }
@@ -37,7 +54,7 @@
   :root .site-header .mark { display: none; }
   :root .site-header .trust { flex-basis: 100%; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
-:root .site-header em { font-style: normal; color: var(--comfy); }
+:root .site-header em { font-style: italic; padding-right: .06em; color: var(--comfy); }
 :root .lede { font-size: .98rem; }
 :root .panel, :root .card { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 :root .card h2 { font-weight: 600; letter-spacing: .08em; font-size: .7rem; }

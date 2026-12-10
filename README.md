@@ -21,9 +21,9 @@ run (Settings > Pages > Source must be "GitHub Actions"). Live at https://bts050
 Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
 
 **Partner branding.** The page has one look. To match a partner's brand, add URL parameters:
-`?brand=Acme%20Home%20Advisors` shows a brand bar with the firm's name, `&accent=1f5fa8` sets the brand colour
+`?brand=Acme%20Home%20Advisors` puts the firm's name in the top bar in place of Home Bearing (with "Powered by Home Bearing"), `&accent=1f5fa8` sets the brand colour
 (the Fits your budget card, buttons, tabs and the Fits your budget marks in charts; lighter and darker shades are mixed from it),
-and `&bar=16202c` sets the brand bar colour. Combine with `&embed=1` for an iframe. For a permanent copy, change `--comfy`
+and `&bar=16202c` sets the top bar colour (default: a dark shade of the accent). Combine with `&embed=1` for an iframe. For a permanent copy, change `--comfy`
 and `--brandbar` at the top of `css/theme.css` instead. Pick an accent dark enough for white text (4.5:1 contrast).
 Chart series colours and the gold "Limit" marks stay fixed because they carry meaning. Fonts are self-hosted in `fonts/`,
 so the page makes no outside requests.
