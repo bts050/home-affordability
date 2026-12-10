@@ -4,6 +4,8 @@
  * - JS and CSS are minified (esbuild), so the shipped code is compact and hard to read.
  *   The readable sources stay in js/ and css/; tests run against those.
  * - HTML comments are stripped.
+ * - CSS/JS links get a ?v=<content hash> stamp, so browsers fetch new files after each deploy
+ *   instead of mixing a fresh page with stale cached styles.
  * - Only what the page needs is copied: no README, tests, tools or raw data.
  * Usage: npm ci && npm run build   (GitHub Pages: .github/workflows/deploy.yml does this)
  */
@@ -11,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const esbuild = require('esbuild');
+const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
@@ -40,6 +43,22 @@ function main() {
       });
       fs.writeFileSync(path.join(OUT, dir, f), res.code);
     }
+  }
+
+  // Cache-busting: stamp each CSS/JS reference with a hash of the file's built contents.
+  const hash = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, rel))).digest('hex').slice(0, 10);
+  // The county table is loaded from app.js at runtime, so stamp it inside app.js first (that changes app.js's own hash).
+  const appJs = path.join(OUT, 'js', 'app.js');
+  const app = fs.readFileSync(appJs, 'utf8');
+  const stamped = app.replace(/(["'])js\/county-tax\.js\1/g, (m, q) => q + 'js/county-tax.js?v=' + hash('js/county-tax.js') + q);
+  if (stamped === app) throw new Error('build: js/county-tax.js reference not found in app.js');
+  fs.writeFileSync(appJs, stamped);
+  for (const page of PAGES) {
+    const file = path.join(OUT, page);
+    let n = 0;
+    const html = fs.readFileSync(file, 'utf8').replace(/((?:href|src)=")((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, attr, rel) => { n++; return attr + rel + '?v=' + hash(rel) + '"'; });
+    if (!n) throw new Error('build: no CSS/JS references found in ' + page);
+    fs.writeFileSync(file, html);
   }
 
   for (const dir of COPY_DIRS) fs.cpSync(path.join(ROOT, dir), path.join(OUT, dir), { recursive: true });
