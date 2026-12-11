@@ -85,6 +85,7 @@ html.embed:not(.has-brand) .brandbar { display: none; }
 :root .site-header .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 :root .site-header .facts > span { font-size: .8rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
 :root .site-header .facts b { color: var(--comfy); font-weight: 700; }
+:root .site-header .facts .upd { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--line); color: var(--muted); font-size: .92em; }
 :root .site-header .trust { border-left: 0; gap: 8px; align-items: flex-start; }
 :root .site-header .trust li { background: #fff; border: 1px solid var(--comfy-line); border-radius: 999px; padding: 5px 12px 5px 8px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
 :root .site-header .trust svg { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--comfy); color: #fff; }
