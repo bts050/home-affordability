@@ -1,0 +1,107 @@
+/* Modern professional look (Benny 12-12): calmer header, larger result number, softer cards and inputs,
+   segmented tabs. Loaded after redesign.css. Every brand colour still flows from --comfy, so ?accent= rebrands keep working. */
+:root {
+  --ink: #0f1a2a; --muted: #5a6577; --line: #e3e8ef; --bg: #f5f7fa; --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(15,26,42,.04), 0 1px 1px rgba(15,26,42,.03);
+  --shadow-md: 0 1px 2px rgba(15,26,42,.04), 0 8px 24px -6px rgba(15,26,42,.08);
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+}
+body { background: var(--bg); color: var(--ink); }
+
+/* Top bar: same blue, slimmer, flatter logo tile */
+:root .brandbar .inner { padding: 10px 24px; }
+:root .brandbar .logo { width: 32px; height: 32px; border-radius: 9px; }
+:root .brandbar .bname { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+:root .brandbar .btag { font-size: .7rem; font-weight: 600; letter-spacing: .2em; opacity: .9; }
+
+/* Header: drop the wash and the roofline; clean white, bigger tighter headline, one quiet meta row */
+:root .site-header { background: #fff; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+:root .site-header::after { display: none; }
+:root .site-header .hin { padding: 40px 24px 32px; align-items: flex-end; }
+:root .site-header h1 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; margin-bottom: 10px; }
+:root .site-header em { font-weight: 700; }
+:root .lede { font-size: 1.05rem; color: var(--muted); max-width: 46ch; line-height: 1.5; }
+:root .site-header .facts { gap: 0; margin-top: 18px; }
+:root .site-header .facts > span { background: none; border: 0; border-radius: 0; padding: 0 14px; font-size: .82rem; color: var(--muted); border-left: 1px solid var(--line); }
+:root .site-header .facts > span:first-child { padding-left: 0; border-left: 0; }
+:root .site-header .facts b { color: var(--ink); font-weight: 600; }
+:root .site-header .facts .upd { border-left: 0; margin-left: 2px; padding-left: 0; }
+:root .site-header .trust { gap: 8px; padding-left: 0; }
+:root .site-header .trust li { background: var(--bg); border: 0; box-shadow: none; padding: 6px 12px 6px 8px; font-size: .8rem; font-weight: 500; color: var(--ink); }
+:root .site-header .trust svg { background: none; color: var(--comfy); padding: 0; width: 15px; height: 15px; }
+
+/* Cards: one radius, hairline + soft lift */
+:root .layout { gap: 24px; }
+:root .inputs, .res { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow-md); }
+:root .res .pin { border-radius: var(--radius) var(--radius) 0 0; padding: 28px 28px 6px; }
+
+/* Form */
+.form-title { font-size: 1rem; letter-spacing: -.01em; }
+.tile { border-radius: 10px; border: 0; background: var(--bg); color: var(--ink); }
+.form-title .tile, .fold[open] > summary .tile { background: var(--comfy-soft); color: var(--comfy); border: 0; }
+:root .field > span:first-child, .field-label { font-size: .8rem; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+:root input, :root select { height: 44px; border-radius: 10px; border: 1px solid #d8dee7; background: #fbfcfd; font-size: .98rem; transition: border-color .15s, box-shadow .15s; }
+:root input:hover, :root select:hover { border-color: #c3ccd8; }
+:root input:focus, :root select:focus { outline: none; border-color: var(--comfy); background: #fff; box-shadow: 0 0 0 4px var(--comfy-glow); }
+.tip { border: 0; background: var(--bg); }
+:root .using, :root .inputs .using { background: var(--bg); border: 0; border-radius: 10px; color: var(--muted); }
+.fold-t b { font-size: .98rem; letter-spacing: -.01em; }
+.fold > summary:hover, .fold[open] > summary { background: #f9fafc; }
+.fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.75px solid #9aa4b2; border-bottom: 1.75px solid #9aa4b2; transform: rotate(-45deg); }
+.fold[open] > summary::after { transform: rotate(45deg); }
+
+/* Headline: the number is the hero */
+:root .res .card h2 { font-size: .72rem; letter-spacing: .12em; font-weight: 600; }
+:root .res .card.comfy .price { font-size: clamp(2.6rem, 5vw, 3.75rem); font-weight: 700; letter-spacing: -.045em; line-height: 1; margin: 10px 0 8px; }
+:root .res .card.bank .price { color: var(--ink); font-weight: 600; letter-spacing: -.03em; font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 10px 0 6px; }
+:root .res .card.bank { border-left-color: var(--line); }
+.rail { height: 10px; background: #edf1f6; margin-top: 38px; }
+.rail-fill { background: linear-gradient(90deg, var(--comfy-light), var(--comfy)); }
+.rail-dot { width: 18px; height: 18px; box-shadow: 0 1px 3px rgba(15,26,42,.25); }
+
+/* Limit note: same gold meaning, quieter box */
+:root .res .why { background: #fffcf4; border: 1px solid #f0e2bd; border-left: 1px solid #f0e2bd; border-radius: 12px; box-shadow: none; padding: 16px 18px; position: relative; overflow: hidden; }
+:root .res .why::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #d4a02a; }
+.why-row { border-top-color: #f0e2bd; }
+.why-go { border-radius: 10px; padding: 9px 16px; box-shadow: 0 1px 2px rgba(15,26,42,.12), 0 4px 10px -2px var(--comfy-glow); }
+
+/* Breakdown tabs: segmented control instead of underlines */
+:root .res .details-head { border-bottom: 0; padding-top: 6px; align-items: center; }
+.card-tabs { background: var(--bg); padding: 4px; border-radius: 12px; gap: 2px; }
+.card-tabs button { border: 0; margin: 0; padding: 8px 14px; border-radius: 9px; font-size: .86rem; font-weight: 500; }
+.card-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+:root .res .details-head .view-toggle { margin: 0; border: 0; background: var(--bg); padding: 4px; border-radius: 12px; }
+:root .res .details-head .view-toggle button { border: 0; border-radius: 9px; background: none; }
+:root .res .details-head .view-toggle button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
+:root .res .grid { padding-top: 22px; }
+
+/* Footer bits */
+.assume, :root .res-foot .assume { border: 0; border-radius: 10px; background: var(--bg); }
+.res-foot { border-top-color: var(--line); }
+
+@media (max-width: 900px) {
+  :root .site-header .hin { padding: 26px 18px 20px; align-items: stretch; }
+  :root .site-header .trust { border-top: 0; padding-top: 14px; }
+}
+@media (max-width: 800px) {
+  :root .res .card.comfy .price { font-size: 2.5rem; }
+  :root .res .pin { padding: 20px 18px 4px; }
+  :root .res .details-head { flex-wrap: wrap; gap: 8px; }
+  .card-tabs { width: 100%; }
+  .card-tabs button { flex: 1; padding: 8px 4px; font-size: .8rem; }
+}
+@media (max-width: 600px) {
+  :root .brandbar .inner { padding: 9px 16px; }
+  :root .site-header h1 { font-size: 1.85rem; }
+  :root .lede { font-size: .95rem; }
+  :root .site-header .trust li { padding: 4px 10px 4px 6px; font-size: .74rem; }
+  :root .layout { gap: 16px; }
+}
+:root .brandbar .bname { white-space: nowrap; }
+.card-tabs button { white-space: nowrap; }
+@media (max-width: 600px) {
+  :root .brandbar .btag { font-size: .58rem; letter-spacing: .12em; white-space: nowrap; }
+  :root .brandbar .bname { font-size: 1.05rem; }
+  .card-tabs button { font-size: .76rem; padding: 8px 2px; }
+}
