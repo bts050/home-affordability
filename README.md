@@ -16,7 +16,11 @@ Open `index.html` in a browser. That's it.
 The hosted copy is built, not served from the repo root: `npm ci && npm run build` writes `dist/` with minified JS and CSS,
 HTML comments stripped, and only the files the page needs (no README, tests, tools or raw data).
 GitHub Pages: `.github/workflows/deploy.yml` builds and publishes `dist/` on every push to `main` and after each weekly rate
-run (Settings > Pages > Source must be "GitHub Actions"). Live at https://bts050.github.io/home-affordability/ . The readable sources in `js/` and `css/` are what you edit and what the tests run against.
+run (Settings > Pages > Source must be "GitHub Actions"). Live at https://homebearing.app/ (custom domain set in Settings > Pages; the old github.io address redirects there). The readable sources in `js/` and `css/` are what you edit and what the tests run against.
+
+The build also writes `robots.txt` and `sitemap.xml`. Visitor counts come from Cloudflare Web Analytics (no cookies, no
+tracking of individuals, no query strings logged): set the repo variable `CF_BEACON_TOKEN` (Settings > Secrets and variables > Actions > Variables)
+to the site token and the next deploy adds the beacon. Without it, no analytics script is included.
 
 Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclaimer stays).
 
