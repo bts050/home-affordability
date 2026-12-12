@@ -2,21 +2,23 @@
  * Result cards: each card shows a chart or a table of the same numbers (Chart | Table toggle).
  * Plain SVG, no library, no network. app.js calls Charts.update(...) after every recalculation.
  *
- * Categorical colors are the dataviz reference palette, slots 1-6 in fixed order. They pass the
- * colorblind-separation checks; four sit below 3:1 contrast on white, so every chart has a legend
- * or direct labels and a table view.
+ * Colors (palette C, Benny 12-12): loan costs in the brand accent (--comfy, so partner rebrands follow),
+ * house costs (tax, insurance, HOA) in teal, upkeep in brown, totals in slate. No gold in any series:
+ * gold means Limit only. Adjacent pairs pass the colorblind and normal-vision separation checks with the
+ * default blue and a navy partner accent. Several are muted on purpose and sit below 3:1 on white,
+ * so every chart has a legend or direct labels and a table view.
  */
 (function (root) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   var INK = '#1d2433', MUTED = '#5b6475', LIMIT = '#8a5a00';
   var SERIES = [
-    { key: 'principalInterest', label: 'Principal & interest', color: '#257de0' },
-    { key: 'propertyTax', label: 'Property tax', color: '#f47230' },
-    { key: 'insurance', label: 'Insurance', color: '#00b894' },
-    { key: 'pmi', label: 'PMI', color: '#f2a600' },
-    { key: 'hoa', label: 'HOA', color: '#ee7fac' },
-    { key: 'maintenance', label: 'Maintenance', color: '#008a17' }
+    { key: 'principalInterest', label: 'Principal & interest', color: 'var(--comfy)' },
+    { key: 'propertyTax', label: 'Property tax', color: '#7cc0b4' },
+    { key: 'insurance', label: 'Insurance', color: '#17766c' },
+    { key: 'pmi', label: 'PMI', color: 'var(--comfy-pmi)' },
+    { key: 'hoa', label: 'HOA', color: '#b9ddd6' },
+    { key: 'maintenance', label: 'Maintenance', color: '#a07a48' }
   ];
   var fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   function usd(n) { return fmt.format(Math.round(n || 0)); }
@@ -90,6 +92,7 @@
       text(s, x + 6, y + rowH / 2 + 4, usd(r.total) + '/mo', { fill: INK });
       if (r.limit != null) {
         var lx = labelW + r.limit * scale - 1;
+        el('line', { x1: lx, x2: lx, y1: y - 5, y2: y + rowH + 5, stroke: '#fff', 'stroke-width': 5 }, s);  // halo keeps the gold mark readable on any segment
         el('line', { x1: lx, x2: lx, y1: y - 5, y2: y + rowH + 5, stroke: LIMIT, 'stroke-width': 2 }, s);
         text(s, lx, y - 8, (r.budgetTick ? 'lender limit ' : 'limit ') + usd(r.limit), { 'text-anchor': 'middle', 'font-size': 10.5, fill: LIMIT, 'font-weight': 600 });
       }
@@ -118,7 +121,7 @@
     steps.forEach(function (st, k) {
       var x = L + k * (bw + gapX), top = y(Math.max(st.from, st.to)), bot = y(Math.min(st.from, st.to));
       var r = el('rect', st.keep
-        ? { x: x + 1, y: top + 1, width: bw - 2, height: Math.max(1, bot - top - 2), rx: 3, fill: '#e3f6f1', stroke: st.color, 'stroke-width': 2, 'stroke-dasharray': '5 3' }
+        ? { x: x + 1, y: top + 1, width: bw - 2, height: Math.max(1, bot - top - 2), rx: 3, fill: '#e7f3f1', stroke: st.color, 'stroke-width': 2, 'stroke-dasharray': '5 3' }
         : { x: x, y: top, width: bw, height: Math.max(1, bot - top), rx: 3, fill: st.color }, s);
       tip(r, st.label + ': ' + usd(Math.abs(st.to - st.from)) + (st.unit != null ? st.unit : '/mo'));
       if (k < n - 1) {
@@ -132,15 +135,15 @@
       var sx = L + split.at * (bw + gapX) - gapX / 2;
       el('line', { x1: sx, x2: sx, y1: 2, y2: H - 4, stroke: '#9aa1ad', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, s);
       text(s, 0, 12, split.left, { 'font-size': 11, 'font-weight': 600, fill: INK });
-      text(s, sx + 8, 12, split.right, { 'font-size': 11, 'font-weight': 600, fill: '#00806a' });
+      text(s, sx + 8, 12, split.right, { 'font-size': 11, 'font-weight': 600, fill: '#17766c' });
     }
   }
 
   function takeHomeChart(host, d) {
     var i = d.i, cur = i.takeHome;
-    var steps = [{ label: 'Take-home pay', short: 'Take-home', from: 0, to: cur, color: '#5b6475', total: true }];
+    var steps = [{ label: 'Take-home pay', short: 'Take-home', from: 0, to: cur, color: '#334155', total: true }];
     [['Living expenses', 'Living', i.nonHousing], ['Debt payments', 'Debts', i.debts], ['Savings beyond 401(k)', 'Savings', i.savingsGoal], ['Cushion', 'Cushion', i.buffer]].forEach(function (x) {
-      steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: '#c3c8d0' }); cur -= x[2];
+      steps.push({ label: x[0], short: x[1], from: cur, to: cur - x[2], color: '#d5dbe3' }); cur -= x[2];
     });
     steps.push({ label: 'Housing budget', short: 'Housing budget', from: 0, to: Math.max(0, cur), color: 'var(--comfy)', total: true });
     waterfall(host, steps, 'Take-home ' + usd(i.takeHome) + ' a month leaves a housing budget of ' + usd(Math.max(0, cur)));
@@ -153,21 +156,21 @@
     if (have != null) {
       var after = have - down - cc;
       steps = [
-        { label: d.i.saleCash ? 'Savings + home sale' : 'Your savings', short: d.i.saleCash ? 'Total cash' : 'Savings', from: 0, to: have, color: '#5b6475', total: true, unit: '' },
-        { label: 'Down payment', short: 'Down', from: have, to: have - down, color: '#257de0', unit: '' },
-        { label: 'Closing costs', short: 'Closing', from: have - down, to: after, color: '#f47230', unit: '' },
-        { label: 'Left after closing', short: 'After closing', from: 0, to: Math.max(0, after), color: '#8a93a3', total: true, unit: '' },
-        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: Math.max(0, after), to: Math.max(0, after - res), color: '#00b894', keep: true, unit: '' },
-        { label: 'Spare after the reserve', short: 'Spare', from: 0, to: Math.max(0, after - res), color: '#c3c8d0', total: true, unit: '', limit: comfyBind(d).kind === 'cash' }
+        { label: d.i.saleCash ? 'Savings + home sale' : 'Your savings', short: d.i.saleCash ? 'Total cash' : 'Savings', from: 0, to: have, color: '#334155', total: true, unit: '' },
+        { label: 'Down payment', short: 'Down', from: have, to: have - down, color: 'var(--comfy)', unit: '' },
+        { label: 'Closing costs', short: 'Closing', from: have - down, to: after, color: 'var(--comfy-close)', unit: '' },
+        { label: 'Left after closing', short: 'After closing', from: 0, to: Math.max(0, after), color: '#94a3b8', total: true, unit: '' },
+        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: Math.max(0, after), to: Math.max(0, after - res), color: '#17766c', keep: true, unit: '' },
+        { label: 'Spare after the reserve', short: 'Spare', from: 0, to: Math.max(0, after - res), color: '#d5dbe3', total: true, unit: '', limit: comfyBind(d).kind === 'cash' }
       ];
       waterfall(host, steps, (d.i.saleCash ? 'Savings and home sale ' : 'Savings ') + usd(have) + ': ' + usd(after) + ' left after closing, ' + usd(res) + ' suggested reserve', { at: 4, left: 'Cash to close', right: 'Cash to keep' });
     } else {
       steps = [
-        { label: 'Down payment', short: 'Down', from: 0, to: down, color: '#257de0', plus: true, unit: '' },
-        { label: 'Closing costs', short: 'Closing', from: down, to: down + cc, color: '#f47230', plus: true, unit: '' },
-        { label: 'Cash to close', short: 'To close', from: 0, to: down + cc, color: '#5b6475', total: true, unit: '' },
-        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: down + cc, to: down + cc + res, color: '#00b894', keep: true, plus: true, unit: '' },
-        { label: 'Savings this needs', short: 'Savings needed', from: 0, to: down + cc + res, color: '#8a93a3', total: true, unit: '' }
+        { label: 'Down payment', short: 'Down', from: 0, to: down, color: 'var(--comfy)', plus: true, unit: '' },
+        { label: 'Closing costs', short: 'Closing', from: down, to: down + cc, color: 'var(--comfy-close)', plus: true, unit: '' },
+        { label: 'Cash to close', short: 'To close', from: 0, to: down + cc, color: '#334155', total: true, unit: '' },
+        { label: 'Emergency reserve to keep (suggested)', short: keepLabel, from: down + cc, to: down + cc + res, color: '#17766c', keep: true, plus: true, unit: '' },
+        { label: 'Savings this needs', short: 'Savings needed', from: 0, to: down + cc + res, color: '#94a3b8', total: true, unit: '' }
       ];
       waterfall(host, steps, 'Cash to close ' + usd(down + cc) + ', plus a suggested ' + usd(res) + ' reserve', { at: 3, left: 'Cash to close', right: 'Cash to keep' });
     }

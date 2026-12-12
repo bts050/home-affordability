@@ -4,7 +4,7 @@
    REBRANDING FOR A PARTNER: change --comfy (the one brand accent) and, if wanted, --brandbar.
    Every lighter/darker shade below is mixed from --comfy, so one hex is enough.
    The same can be done without editing files: ?accent=1f5fa8&bar=16202c in the URL.
-   Chart series colours and the gold "Limit" marks are fixed on purpose: they carry meaning. */
+   Loan-cost chart colours follow --comfy too. The teal/brown house-cost colours and the gold "Limit" marks are fixed on purpose: they carry meaning. */
 @font-face { font-family: "Geist"; src: url(../fonts/geist-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
@@ -16,6 +16,8 @@
   --comfy-light: color-mix(in srgb, var(--comfy) 88%, #fff);  /* Fits your budget card gradient */
   --comfy-dark:  color-mix(in srgb, var(--comfy) 82%, #000);
   --comfy-glow:  color-mix(in srgb, var(--comfy) 28%, transparent);
+  --comfy-pmi:   color-mix(in srgb, var(--comfy) 55%, #fff);   /* chart: PMI segment */
+  --comfy-close: color-mix(in srgb, var(--comfy) 70%, #fff);   /* chart: closing costs bar */
   font-family: "Geist", system-ui, sans-serif; font-size: 15px;
 }
 /* Top bar (Benny 12-10): Home Bearing name + tagline on the accent colour. A partner (?brand=) takes it over. */
