@@ -25,6 +25,9 @@ Add `?embed=1` to the URL to hide the page header for iframe embeds (the disclai
 (the Fits your budget card, buttons, tabs and the Fits your budget marks in charts; lighter and darker shades are mixed from it),
 and `&bar=16202c` sets the top bar colour (default: a dark shade of the accent). Combine with `&embed=1` for an iframe. For a permanent copy, change `--comfy`
 and `--brandbar` at the top of `css/theme.css` instead. Pick an accent dark enough for white text (4.5:1 contrast).
+Wordmark options: `&sub=Wealth%20Group` adds a small spaced-caps second line under the name (and drops the letter tile), `&font=serif` sets the name
+in Playfair Display, `&hi=38bcd4` colours that second line and a thin rule under the top bar, and `&logo=https://...` shows the partner's own logo image
+(hosted on their site, never in this repo) in place of the tile and name. Partner logos and names stay out of this public repo.
 Chart series colours and the gold "Limit" marks stay fixed because they carry meaning. Fonts are self-hosted in `fonts/`,
 so the page makes no outside requests.
 

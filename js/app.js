@@ -627,14 +627,33 @@
     if (!m) return '';
     try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
   }
+  // sub: small spaced-caps second line under the name (a two-line wordmark; hides the letter tile).
+  // font=serif: the name in a serif (Playfair Display). hi: highlight colour for the second line and a thin rule under the bar.
+  // logo: https URL of the partner's own logo image, hosted on their site; it replaces the tile and name (name kept as alt text).
   var brand = param('brand').trim().slice(0, 60), html = document.documentElement;
   if (brand) {
     $('brandName').textContent = brand;
     $('brandLogo').textContent = brand.charAt(0).toUpperCase();
     $('brandTag').textContent = 'Powered by Home Bearing';
     html.classList.add('has-brand');
+    var sub = param('sub').trim().slice(0, 40);
+    if (sub) {
+      var s = document.createElement('span');
+      s.className = 'bsub'; s.textContent = sub;
+      $('brandName').appendChild(s);
+      html.classList.add('brand-word');
+    }
+    if (param('font') === 'serif') html.classList.add('brand-serif');
+    var logo = param('logo');
+    if (/^https:\/\/[^\s"'<>]+$/i.test(logo)) {
+      var img = new Image();
+      img.alt = brand; img.className = 'blogo';
+      img.onload = function () { html.classList.add('brand-img'); };
+      img.src = logo;
+      $('brandName').parentNode.insertBefore(img, $('brandName'));
+    }
   }
-  [['accent', '--comfy'], ['bar', '--brandbar']].forEach(function (x) {
+  [['accent', '--comfy'], ['bar', '--brandbar'], ['hi', '--brandhi']].forEach(function (x) {
     var v = param(x[0]).replace(/^#/, '');
     if (/^[0-9a-f]{6}$/i.test(v)) html.style.setProperty(x[1], '#' + v);
   });
