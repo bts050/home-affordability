@@ -39,7 +39,14 @@ body { background: var(--bg); color: var(--ink); }
 /* Form */
 .form-title { font-size: 1rem; letter-spacing: -.01em; }
 .tile { border-radius: 10px; border: 0; background: var(--bg); color: var(--ink); }
-.form-title .tile, .fold[open] > summary .tile { background: var(--comfy-soft); color: var(--comfy); border: 0; }
+.form-title .tile { background: var(--comfy-soft); color: var(--comfy); border: 0; }
+/* Open section (Benny 12-12, "accent rail"): solid tile, accent title, accent bar down the whole open section. */
+.fold { position: relative; }
+.fold[open] { background: color-mix(in srgb, var(--comfy) 4%, #fff); }
+.fold[open]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--comfy); }
+.fold[open] > summary, .fold[open] > summary:hover { background: transparent; }
+.fold[open] > summary .tile { background: var(--comfy); color: #fff; border: 0; }
+.fold[open] .fold-t b { color: var(--comfy); }
 :root .field > span:first-child, .field-label { font-size: .8rem; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
 :root input, :root select { height: 44px; border-radius: 10px; border: 1px solid #d8dee7; background: #fbfcfd; font-size: .98rem; transition: border-color .15s, box-shadow .15s; }
 :root input:hover, :root select:hover { border-color: #c3ccd8; }
@@ -47,7 +54,7 @@ body { background: var(--bg); color: var(--ink); }
 .tip { border: 0; background: var(--bg); }
 :root .using, :root .inputs .using { background: var(--bg); border: 0; border-radius: 10px; color: var(--muted); }
 .fold-t b { font-size: .98rem; letter-spacing: -.01em; }
-.fold > summary:hover, .fold[open] > summary { background: #f9fafc; }
+.fold:not([open]) > summary:hover { background: #f9fafc; }
 .fold > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.75px solid #9aa4b2; border-bottom: 1.75px solid #9aa4b2; transform: rotate(-45deg); }
 .fold[open] > summary::after { transform: rotate(45deg); }
 
