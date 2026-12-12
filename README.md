@@ -70,12 +70,7 @@ cost = (P − D)·f  +  P·(tax + insurance + maintenance)/12  +  PMI  +  HOA
 
 where `f` is the monthly P&I payment per $1 of loan. Setting cost equal to the budget and solving for `P` gives a closed form. PMI turns on below 20% down, which creates a jump in cost at `P = D / 0.20`; `solvePrice` in `js/calc.js` solves both branches and picks the right one (sometimes exactly 20% down). The comfortable price is then capped by cash on hand (if savings are entered) and by the bank max.
 
-## Deploy (GitHub Pages)
+## Known limits
 
-Settings → Pages → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)`.
-
-## Before launch
-
-- Re-verify every figure in `js/data.js` (marked `TODO(verify)` where weakest). State income tax is a flat approximation, not real brackets.
-- Default mortgage rate (7.2%) is from Freddie Mac's weekly survey for Dec 3, 2026. Update it.
+- Figures in `js/data.js` are dated estimates, each with a source comment (one weaker figure is marked `TODO(verify)`). Property tax is refreshed by hand once a year; the mortgage rate updates weekly (see Publish above).
 - Default spending split (50% living / 10% savings / 5% cushion of take-home) is a rule of thumb, not data.
