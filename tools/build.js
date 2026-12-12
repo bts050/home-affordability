@@ -23,12 +23,27 @@ const COPY_DIRS = ['fonts'];
 
 function stripHtmlComments(html) { return html.replace(/<!--[\s\S]*?-->/g, ''); }
 
+// The header rate chip is filled by app.js from js/rate.js; also write the current rate into the
+// HTML itself, so link previews and no-JS visitors don't see a stale hand-typed number.
+function rateFallback(html) {
+  const sandbox = {};
+  new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'rate.js'), 'utf8'))(sandbox);
+  const r = sandbox.AFFORD_RATE;
+  if (!r || !r.asOf) return html;
+  const day = new Date(r.asOf + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+  const full = new Date(r.asOf + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+  return html
+    .replace(/(<span id="rateFact">)[\s\S]*?(<\/span>)/, '$1' + '30-yr fixed avg <b>' + r.rate.toFixed(2) + '%</b> · Freddie Mac, ' + day + '$2')
+    .replace(/(<li id="rateSource">)[\s\S]*?(<\/li>)/, '$1' + 'Default rate: Freddie Mac weekly survey, 30-year fixed averaged ' + r.rate.toFixed(2) + '% on ' + full + '.' + '$2')
+    .replace(/(<input id="rate"[^>]*placeholder=")[^"]*(")/, '$1' + r.rate + '$2');
+}
+
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
 
   for (const page of PAGES) {
-    fs.writeFileSync(path.join(OUT, page), stripHtmlComments(fs.readFileSync(path.join(ROOT, page), 'utf8')));
+    fs.writeFileSync(path.join(OUT, page), rateFallback(stripHtmlComments(fs.readFileSync(path.join(ROOT, page), 'utf8'))));
   }
 
   for (const [dir, ext] of Object.entries(DIRS)) {

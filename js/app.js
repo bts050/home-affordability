@@ -34,7 +34,8 @@
   function rateDate(opts) { return rateDay ? rateDay.toLocaleDateString('en-US', Object.assign({ timeZone: 'UTC' }, opts)) : ''; }
   var rateWeek = rateDay ? 'week of ' + rateDate({ month: 'short', day: 'numeric', year: 'numeric' }) : 'recent week';
   if (rateDay) {
-    $('rateFact').innerHTML = '30-yr fixed avg <b>' + RATE.rate.toFixed(2) + '%</b> · Freddie Mac, ' + rateDate({ month: 'short', day: 'numeric' });
+    $('rateFact').innerHTML = '30-yr fixed avg <b>' + RATE.rate.toFixed(2) + '%</b> · Freddie Mac, ' + rateDate({ month: 'short', day: 'numeric' }) +
+      ' <span class="upd">Updated weekly</span>';
     $('rateSource').textContent = 'Default rate: Freddie Mac weekly survey, 30-year fixed averaged ' + RATE.rate.toFixed(2) + '% on ' +
       rateDate({ month: 'short', day: 'numeric', year: 'numeric' }) + '. Updated automatically each week.';
   }
