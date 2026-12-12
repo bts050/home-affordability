@@ -30,6 +30,16 @@
 :root .brandbar .btag { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 :root .brandbar .btag::before { content: ""; width: 28px; height: 2px; background: rgba(255,255,255,.55); }
 :root.has-brand .brandbar .btag { font-size: .66rem; opacity: .75; }
+/* Partner wordmark options (?sub=, ?font=serif, ?hi=, ?logo=). */
+@font-face { font-family: "Playfair Display"; src: url(../fonts/playfair-display-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root .brandbar .blogo { display: none; height: 40px; width: auto; max-width: 240px; object-fit: contain; }
+:root.brand-img .brandbar .blogo { display: block; }
+:root.brand-img .brandbar .logo, :root.brand-img .brandbar .bname { display: none; }
+:root.brand-word .brandbar .logo { display: none; }
+:root.brand-word .brandbar .bname { display: flex; flex-direction: column; line-height: 1.05; }
+:root .brandbar .bsub { font-family: Geist, system-ui, sans-serif; font-size: .58rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; margin-top: 3px; color: var(--brandhi, rgba(255,255,255,.75)); }
+:root.brand-serif .brandbar .bname { font-family: "Playfair Display", Georgia, serif; letter-spacing: 0; }
+html[style*="--brandhi"] .brandbar { box-shadow: inset 0 -3px 0 var(--brandhi); }
 :root .site-header .powered { display: none; }
 html.embed:not(.has-brand) .brandbar { display: none; }
 @media (max-width: 600px) {
